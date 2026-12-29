@@ -1,6 +1,6 @@
 {
-  "name": "Benchmark — Research Register",
-  "short_name": "Benchmark",
+  "name": "Assay — Research Register",
+  "short_name": "Assay",
   "description": "Research register: daily tasks, drug standardisation records, animal experiment logs and thesis writeup progress in one offline register.",
   "start_url": ".",
   "scope": ".",
