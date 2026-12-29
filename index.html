@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Cognitrack">
-<meta name="app-version" content="2026-12-29.4">
+<meta name="app-version" content="2026-12-29.5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -540,8 +540,8 @@ nav .ic{width:18px;height:18px}
   <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Code</th><th>Panel</th><th>Test</th><th>Value</th><th>Unit</th><th>Reference</th><th>Reading</th><th>Specimen</th><th>Method</th><th>Branch</th><th>Notes</th><th></th></tr></thead><tbody id="b-lab"></tbody></table></div>
   <div id="e-lab"></div>
 
-  <h3 class="sub2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-nabz"/></svg><span>Classical assessment &mdash; Ajnas-e-Ashra, Nabz, Baul, Baraz</span></h3>
-  <p class="sub">The ten criteria of mizaj in full, the ten genera of nabz, and urine and stool examination &mdash; recorded alongside the modern readings above so both can be compared in one export.</p>
+  <h3 class="sub2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-nabz"/></svg><span>Classical assessment &mdash; Ajnas-e-Ashra, Baul, Baraz</span></h3>
+  <p class="sub">The ten criteria of mizaj in full, with urine and stool examination &mdash; recorded alongside the modern readings above so both can be compared in one export.</p>
   <form id="f-unani">
     <div><label for="un-code">Subject code</label><input id="un-code" required placeholder="P-014"></div>
     <div><label for="un-date">Date</label><input id="un-date" type="date"></div>
@@ -561,21 +561,6 @@ nav .ic{width:18px;height:18px}
     <div><label for="un-naum">9. Naum wa Yaqza</label><select id="un-naum"><option>Mutadil</option><option>Naum ghalib (excess sleep)</option><option>Yaqza ghalib (wakefulness)</option><option>Naum mutaqatte (broken sleep)</option></select></div>
     <div><label for="un-infialat">10. Infi&rsquo;alat-e-Nafsaniya</label><select id="un-infialat"><option>Mutadil</option><option>Ghazab ghalib (irascible)</option><option>Farah ghalib (cheerful)</option><option>Huzn ghalib (despondent)</option><option>Khauf ghalib (anxious)</option><option>Sakoon (placid)</option></select></div>
 
-    <div class="grp wide">Nabz &mdash; ten genera (ajnas-e-ashara-e-nabz)</div>
-    <div><label for="un-tool">1a. Tool (length)</label><select id="un-tool"><option>Mutadil</option><option>Taweel (long)</option><option>Qaseer (short)</option></select></div>
-    <div><label for="un-arz">1b. Arz (breadth)</label><select id="un-arz"><option>Mutadil</option><option>Areez (broad)</option><option>Zaiq (narrow)</option></select></div>
-    <div><label for="un-umq">1c. Umq (height)</label><select id="un-umq"><option>Mutadil</option><option>Shakhis (high)</option><option>Khafiz (low)</option></select></div>
-    <div><label for="un-qiwam">2. Qiwam-e-Aala (wall)</label><select id="un-qiwam"><option>Mutadil</option><option>Sulb (hard)</option><option>Layyin (soft)</option></select></div>
-    <div><label for="un-harkat">3. Zaman-e-Harkat</label><select id="un-harkat"><option>Mutadil</option><option>Saree (fast)</option><option>Batee (slow)</option></select></div>
-    <div><label for="un-quwwat">4. Quwwat-e-Nabz</label><select id="un-quwwat"><option>Mutadil</option><option>Qawi (strong)</option><option>Zaeef (weak)</option></select></div>
-    <div><label for="un-kaif">5. Kaifiyat-e-Massa</label><select id="un-kaif"><option>Mutadil</option><option>Har (warm)</option><option>Barid (cold)</option></select></div>
-    <div><label for="un-imtila">6. Imtila-e-Shiryan</label><select id="un-imtila"><option>Mutadil</option><option>Mumtali (full)</option><option>Khali (empty)</option></select></div>
-    <div><label for="un-sukoon">7. Zaman-e-Sukoon</label><select id="un-sukoon"><option>Mutadil</option><option>Mutawatir (frequent)</option><option>Mutafawit (infrequent)</option></select></div>
-    <div><label for="un-istiwa">8. Istiwa wa Ikhtilaf</label><select id="un-istiwa"><option>Mustawi (equal)</option><option>Mukhtalif (unequal)</option></select></div>
-    <div><label for="un-nazam">9. Nazam wa Adam-e-Nazam</label><select id="un-nazam"><option>Muntazim (regular)</option><option>Ghair muntazim (irregular)</option></select></div>
-    <div><label for="un-wazn">10. Wazn-e-Nabz</label><select id="un-wazn"><option>Mauzoon (in metre)</option><option>Kharij-ul-wazn (out of metre)</option><option>Not assessed</option></select></div>
-    <div><label for="un-rate">Rate (per minute)</label><input id="un-rate" type="number" min="0" step="1" placeholder="78"></div>
-
     <div class="grp wide">Baul (urine)</div>
     <div><label for="un-blaun">Laun (colour)</label><select id="un-blaun"><option>Asfar (yellow)</option><option>Abyaz (white / pale)</option><option>Ahmar (red)</option><option>Aswad (black)</option><option>Asfar fatih (light yellow)</option><option>Asfar ghamiq (deep yellow)</option><option>Not recorded</option></select></div>
     <div><label for="un-bqiwam">Qiwam (consistency)</label><select id="un-bqiwam"><option>Mutadil</option><option>Raqeeq (thin)</option><option>Ghaleez (thick)</option></select></div>
@@ -589,10 +574,10 @@ nav .ic{width:18px;height:18px}
     <div><label for="un-zlaun">Laun</label><select id="un-zlaun"><option>Asfar</option><option>Aswad</option><option>Abyaz</option><option>Akhzar (green)</option><option>Mutadil</option></select></div>
     <div><label for="un-zraiha">Raiha</label><select id="un-zraiha"><option>Mutadil</option><option>Kareeh (foul)</option><option>Hamiz (sour)</option></select></div>
 
-    <div class="wide"><label for="un-note">Tashkhees / remarks</label><input id="un-note" placeholder="Nabz qawi wa saree; su-e-mizaj har detected"></div>
+    <div class="wide"><label for="un-note">Tashkhees / remarks</label><input id="un-note" placeholder="Ajnas point to su-e-mizaj har yabis"></div>
     <div><button class="add" type="submit">Add assessment</button></div>
   </form>
-  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Code</th><th>Mizaj</th><th>Sinn</th><th>Ajnas-e-Ashra (mizaj)</th><th>Nabz</th><th>Rate</th><th>Baul</th><th>Baraz</th><th>Remarks</th><th></th></tr></thead><tbody id="b-unani"></tbody></table></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Code</th><th>Mizaj</th><th>Sinn</th><th>Ajnas-e-Ashra (mizaj)</th><th>Baul</th><th>Baraz</th><th>Remarks</th><th></th></tr></thead><tbody id="b-unani"></tbody></table></div>
   <div id="e-unani"></div>
 </section>
 
@@ -848,11 +833,10 @@ function render(){
     const NORM=['Mutadil','Not assessed','Not recorded','Nil','Mustawi (equal)','Muntazim (regular)','Mauzoon (in metre)','Qaleel (scanty)','Asfar (yellow)','Asfar'];
     const odd=a=>a.filter(x=>x&&NORM.indexOf(x)<0).map(x=>x.split(' (')[0]);
     const ashra=odd([r.malmas,r.malmas2,r.laham,r.shar,r.laun,r.haiyat,r.infeal,r.afaal,r.fuzlat,r.naum,r.infialat]).join(', ')||'Mutadil throughout';
-    const nabz=odd([r.tool,r.arz,r.umq,r.qiwam,r.harkat,r.quwwat,r.kaif,r.imtila,r.sukoon,r.istiwa,r.nazam,r.wazn]).join(', ')||'Mutadil throughout';
     const baul=odd([r.blaun,r.bqiwam,r.brasub,r.braiha,r.bzabad,r.bmiqdar]).join(', ')||'Mutadil';
     const baraz=odd([r.zqiwam,r.zlaun,r.zraiha]).join(', ')||'Mutadil';
     return '<tr><td>'+esc(r.date)+'</td><td>'+esc(r.code)+'</td><td>'+pill(r.mizaj)+'</td><td>'+esc(r.sinn)+'</td>'
-      +'<td>'+esc(ashra)+'</td><td>'+esc(nabz)+'</td><td>'+esc(r.rate)+'</td><td>'+esc(baul)+'</td><td>'+esc(baraz)+'</td><td>'+esc(r.note)+'</td>'
+      +'<td>'+esc(ashra)+'</td><td>'+esc(baul)+'</td><td>'+esc(baraz)+'</td><td>'+esc(r.note)+'</td>'
       +'<td class="act">'+rowEnd('unani',r.id)+'</td></tr>';}).join('');
   empty('unani','No classical assessment recorded yet.');
 
@@ -896,7 +880,7 @@ function agenda(){
   document.getElementById('b-today').innerHTML=rows;
   document.getElementById('e-today').innerHTML=near.length?'':'<p class="empty">Nothing due in the next seven days. Dates you add anywhere in the app show up here.</p>';
   const since=new Date(Date.parse(t+'T00:00:00')-6*86400000).toISOString().slice(0,10);
-  const wk=[['--c2','standardisation',state.std],['--c3','animal',state.animal],['--c6','in vitro',state.vitro],['--c5','clinical',state.clinical],['--c7','literature',state.lit],['--c11','investigations',state.lab],['--c11','nabz',state.unani],['--c12','case entries',state.case],['--c10','field',state.survey],['--c13','batches',state.form]]
+  const wk=[['--c2','standardisation',state.std],['--c3','animal',state.animal],['--c6','in vitro',state.vitro],['--c5','clinical',state.clinical],['--c7','literature',state.lit],['--c11','investigations',state.lab],['--c11','classical',state.unani],['--c12','case entries',state.case],['--c10','field',state.survey],['--c13','batches',state.form]]
     .map(([c,label,arr])=>[c,label,arr.filter(r=>r.date&&r.date>=since&&r.date<=t).length])
     .filter(x=>x[2]>0);
   document.getElementById('b-week').innerHTML=wk.length
@@ -925,7 +909,7 @@ function stats(){
     ['Papers incl.',state.lit.reduce((n,r)=>n+(Number(r.incl)||0),0),false],
     ['Coursework',acOpen.length,acOpen.some(r=>r.due&&r.due<today())],
     ['Investigations',state.lab.length,false],
-    ['Nabz records',state.unani.length,false],
+    ['Classical records',state.unani.length,false],
     ['Case entries',state.case.length,false],
     ['Reviews',state.review.length,false],
     ['Field entries',state.survey.length,false],
@@ -976,9 +960,7 @@ document.getElementById('f-form').addEventListener('submit',e=>{e.preventDefault
 document.getElementById('f-unani').addEventListener('submit',e=>{e.preventDefault();
   save('unani',{id:nid(),code:val('un-code'),date:val('un-date')||today(),mizaj:val('un-mizaj'),sinn:val('un-sinn'),
     malmas:val('un-malmas'),malmas2:val('un-malmas2'),laham:val('un-laham'),shar:val('un-shar'),laun:val('un-laun'),haiyat:val('un-haiyat'),infeal:val('un-infeal'),afaal:val('un-afaal'),fuzlat:val('un-fuzlat'),naum:val('un-naum'),infialat:val('un-infialat'),
-    tool:val('un-tool'),arz:val('un-arz'),umq:val('un-umq'),qiwam:val('un-qiwam'),harkat:val('un-harkat'),quwwat:val('un-quwwat'),
-    kaif:val('un-kaif'),imtila:val('un-imtila'),sukoon:val('un-sukoon'),istiwa:val('un-istiwa'),nazam:val('un-nazam'),wazn:val('un-wazn'),
-    rate:num('un-rate'),blaun:val('un-blaun'),bqiwam:val('un-bqiwam'),brasub:val('un-brasub'),braiha:val('un-braiha'),
+    blaun:val('un-blaun'),bqiwam:val('un-bqiwam'),brasub:val('un-brasub'),braiha:val('un-braiha'),
     bzabad:val('un-bzabad'),bmiqdar:val('un-bmiqdar'),zqiwam:val('un-zqiwam'),zlaun:val('un-zlaun'),zraiha:val('un-zraiha'),
     note:val('un-note'),at:new Date().toISOString()});
   e.target.reset();document.getElementById('un-code').focus();});
@@ -1143,7 +1125,7 @@ const COLDEF={
  lab:{name:'lab-investigations',cols:[['date','Date'],['code','Subject / specimen code'],['group','Branch / panel'],['test','Test / parameter'],['value','Value'],['unit','Unit'],['ref','Reference range'],['flag','Interpretation'],['spec','Specimen'],['meth','Method'],['branch','Branch'],['note','Notes'],['at','Added']]},
  case:{name:'case-procedure-log',cols:[['date','Date'],['code','Case code'],['type','Type'],['diag','Diagnosis'],['session','Session'],['out','Outcome'],['next','Next review'],['find','Findings'],['at','Added']]} ,
  form:{name:'formulation-batches',cols:[['date','Date'],['name','Formulation'],['dose','Dosage form'],['batch','Batch number'],['src','Source text'],['ing','Ingredients'],['size','Batch size'],['yield','Yield'],['qc','Quality check'],['store','Storage'],['branch','Branch'],['note','Notes'],['at','Added']]} ,
- unani:{name:'classical-assessment',cols:[['date','Date'],['code','Subject code'],['mizaj','Mizaj'],['sinn','Sinn'],['malmas','Malmas hararat'],['malmas2','Malmas qiwam'],['laham','Laham wa shahm'],['shar','Shar'],['laun','Laun-ul-badan'],['haiyat','Haiyat-ul-aaza'],['infeal','Kaifiyat-e-infeal'],['afaal','Afaal-e-aaza'],['fuzlat','Fuzlat-e-badan'],['naum','Naum wa yaqza'],['infialat','Infialat-e-nafsaniya'],['tool','Nabz tool'],['arz','Nabz arz'],['umq','Nabz umq'],['qiwam','Qiwam-e-aala'],['harkat','Zaman-e-harkat'],['quwwat','Quwwat-e-nabz'],['kaif','Kaifiyat-e-massa'],['imtila','Imtila-e-shiryan'],['sukoon','Zaman-e-sukoon'],['istiwa','Istiwa wa ikhtilaf'],['nazam','Nazam'],['wazn','Wazn-e-nabz'],['rate','Rate per minute'],['blaun','Baul laun'],['bqiwam','Baul qiwam'],['brasub','Baul rasub'],['braiha','Baul raiha'],['bzabad','Baul zabad'],['bmiqdar','Baul miqdar'],['zqiwam','Baraz qiwam'],['zlaun','Baraz laun'],['zraiha','Baraz raiha'],['note','Remarks'],['at','Added']]}
+ unani:{name:'classical-assessment',cols:[['date','Date'],['code','Subject code'],['mizaj','Mizaj'],['sinn','Sinn'],['malmas','Malmas hararat'],['malmas2','Malmas qiwam'],['laham','Laham wa shahm'],['shar','Shar'],['laun','Laun-ul-badan'],['haiyat','Haiyat-ul-aaza'],['infeal','Kaifiyat-e-infeal'],['afaal','Afaal-e-aaza'],['fuzlat','Fuzlat-e-badan'],['naum','Naum wa yaqza'],['infialat','Infialat-e-nafsaniya'],['blaun','Baul laun'],['bqiwam','Baul qiwam'],['brasub','Baul rasub'],['braiha','Baul raiha'],['bzabad','Baul zabad'],['bmiqdar','Baul miqdar'],['zqiwam','Baraz qiwam'],['zlaun','Baraz laun'],['zraiha','Baraz raiha'],['note','Remarks'],['at','Added']]}
 };
 function cell(v){
   if(v===true)return 'Yes';if(v===false)return 'No';

@@ -26,7 +26,7 @@ one place.
 - **In vitro** — assay, concentration, replicates, IC50/EC50, controls
 - **Clinical research** — trial registration, participant code, arm, visit, outcome, adverse events
 - **Cases & procedures** — case reports and series, surgery, and regimenal therapy (Hijama, Fasd, Dalak, Riyazat) with outcome and follow-up
-- **Investigations** — haematology, biochemistry, histopathology and physiology against reference ranges, *plus the classical examination*: Ajnas-e-Ashra for mizaj, the ten genera of nabz, baul and baraz
+- **Investigations** — haematology, biochemistry, histopathology and physiology against reference ranges, *plus the classical examination*: Ajnas-e-Ashra for mizaj, baul and baraz
 - **Formulation** — batch records for compound formulations: dosage form, source text, batch size, yield, QC stage
 - **Field & survey** — community and PSM work: design, sampling, target versus collected, tool, ethics reference
 - **Reviews** — systematic reviews and meta-analyses: PROSPERO number, screening counts, effect estimate, I², risk-of-bias tool
