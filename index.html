@@ -9,6 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Cognitrack">
+<meta name="app-version" content="2026-12-29.1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -208,6 +209,9 @@ nav .ic{width:18px;height:18px}
 .hero h1{display:flex;align-items:center;gap:12px}
 .hero h1 .ic{width:1em;height:1em;stroke-width:1.9}
 
+.upd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--c6);color:#fff;font-size:13.5px;font-weight:700}
+.upd[hidden]{display:none}
+.upd button{font:800 13.5px/1 "Libre Franklin",sans-serif;border:0;border-radius:10px;padding:11px 14px;min-height:42px;cursor:pointer;background:#fff;color:var(--c6)}
 .bk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin:12px 0 4px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--c2) 12%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c2) 32%,transparent);font-size:13.5px;font-weight:700;color:var(--c2)}
 .bk.due{background:color-mix(in srgb,var(--c1) 13%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c1) 40%,transparent);color:var(--c1)}
 .bk-btns{display:flex;gap:8px}
@@ -278,6 +282,7 @@ nav .ic{width:18px;height:18px}
   </div></div>
 <div class="band wrap">
   <div class="stats" id="stats"></div>
+  <div class="upd" id="upd" hidden><span>A newer version of Cognitrack is ready.</span><button type="button" id="upd-go">Update now</button></div>
   <div class="bk" id="bk">
     <span id="bk-txt">Checking your last backup…</span>
     <span class="bk-btns"><button type="button" id="bk-now">Back up now</button><button type="button" id="bk-res">Restore</button></span>
@@ -1076,6 +1081,25 @@ document.getElementById('csvall').addEventListener('click',async()=>{
   for(const c of have){await offer('bench-'+COLDEF[c].name+'-'+today()+'.csv',toCSV(c));}
   msg(have.length+' CSV file'+(have.length>1?'s':'')+' offered — one per tab.');
 });
+const MYVER=(document.querySelector('meta[name=app-version]')||{}).content||'';
+async function freshen(){
+  try{
+    const res=await fetch('index.html?v='+Date.now(),{cache:'no-store'});
+    if(!res.ok)return;
+    const txt=await res.text();
+    const m=txt.match(/name="app-version" content="([^"]+)"/);
+    if(m&&MYVER&&m[1]!==MYVER)document.getElementById('upd').hidden=false;
+  }catch(e){}
+}
+document.getElementById('upd-go').addEventListener('click',async()=>{
+  try{
+    if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}
+    if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update()));}
+  }catch(e){}
+  location.reload();
+});
+addEventListener('load',()=>setTimeout(freshen,1500));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)freshen();});
 const BK='cognitrack-last-backup';
 function bkShow(){
   const el=document.getElementById('bk'),txt=document.getElementById('bk-txt');

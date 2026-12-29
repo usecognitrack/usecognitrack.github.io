@@ -1,5 +1,5 @@
 /* Offline cache for Research Bench Tracker */
-const CACHE = 'bench-tracker-v1';
+const CACHE = 'cognitrack-20261229-1';
 const ASSETS = [
   './',
   'index.html',
@@ -27,6 +27,12 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+
+  // Version probes must always hit the network, never the cache.
+  if (url.searchParams.has('v')) {
+    e.respondWith(fetch(req));
+    return;
+  }
 
   // Navigations: network first, fall back to the cached shell when offline.
   if (req.mode === 'navigate') {
