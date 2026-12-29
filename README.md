@@ -3,7 +3,7 @@
 **An academic productivity platform for research scholars** — a daily task and to-do tracker joined to the
 registers a thesis actually needs, in one app that works offline and keeps every entry on your own device.
 
-👉 **[Open Cognitrack](https://anwarhuseinn97-hue.github.io/Bench-Tracket/)**
+👉 **[Open Cognitrack](https://usecognitrack.github.io/)**
 
 Most scholars run a to-do app for deadlines, a notebook for bench readings, a spreadsheet for patients
 and a folder of PDFs for the literature — and none of them know about each other. Cognitrack keeps the
