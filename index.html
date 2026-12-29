@@ -29,7 +29,12 @@
 --c5:light-dark(#1d4ed8,#7aa2ff);
 --c6:light-dark(#047857,#34d399);
 --c7:light-dark(#9a3412,#fb923c);
---c8:light-dark(#0f766e,#2dd4bf)}
+--c8:light-dark(#0f766e,#2dd4bf);
+--c9:light-dark(#4338ca,#a5b4fc);
+--c10:light-dark(#0e7490,#22d3ee);
+--c11:light-dark(#a16207,#fbbf24);
+--c12:light-dark(#7c2d12,#e8926b);
+--c13:light-dark(#9d174d,#f9a8d4)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 body[data-tab=today]{--accent:var(--c2)}
 body[data-tab=tasks]{--accent:var(--c1)}
@@ -40,6 +45,11 @@ body[data-tab=clinical]{--accent:var(--c5)}
 body[data-tab=vitro]{--accent:var(--c6)}
 body[data-tab=lit]{--accent:var(--c7)}
 body[data-tab=acad]{--accent:var(--c8)}
+body[data-tab=review]{--accent:var(--c9)}
+body[data-tab=survey]{--accent:var(--c10)}
+body[data-tab=lab]{--accent:var(--c11)}
+body[data-tab=case]{--accent:var(--c12)}
+body[data-tab=form]{--accent:var(--c13)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,-apple-system,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto}
 .band{padding-block:clamp(18px,3vw,34px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
@@ -66,6 +76,16 @@ nav button[data-v=clinical][aria-current=true]{background:var(--c5);border-color
 nav button[data-v=vitro][aria-current=true]{background:var(--c6);border-color:var(--c6);color:#fff}
 nav button[data-v=lit][aria-current=true]{background:var(--c7);border-color:var(--c7);color:#fff}
 nav button[data-v=acad][aria-current=true]{background:var(--c8);border-color:var(--c8);color:#fff}
+nav button[data-v=review]{background:color-mix(in srgb,var(--c9) 11%,var(--card));border-color:color-mix(in srgb,var(--c9) 38%,transparent);color:var(--c9)}
+nav button[data-v=review][aria-current=true]{background:var(--c9);border-color:var(--c9);color:#fff}
+nav button[data-v=survey]{background:color-mix(in srgb,var(--c10) 11%,var(--card));border-color:color-mix(in srgb,var(--c10) 38%,transparent);color:var(--c10)}
+nav button[data-v=survey][aria-current=true]{background:var(--c10);border-color:var(--c10);color:#fff}
+nav button[data-v=lab]{background:color-mix(in srgb,var(--c11) 11%,var(--card));border-color:color-mix(in srgb,var(--c11) 38%,transparent);color:var(--c11)}
+nav button[data-v=lab][aria-current=true]{background:var(--c11);border-color:var(--c11);color:#fff}
+nav button[data-v=case]{background:color-mix(in srgb,var(--c12) 11%,var(--card));border-color:color-mix(in srgb,var(--c12) 38%,transparent);color:var(--c12)}
+nav button[data-v=case][aria-current=true]{background:var(--c12);border-color:var(--c12);color:#fff}
+nav button[data-v=form]{background:color-mix(in srgb,var(--c13) 11%,var(--card));border-color:color-mix(in srgb,var(--c13) 38%,transparent);color:var(--c13)}
+nav button[data-v=form][aria-current=true]{background:var(--c13);border-color:var(--c13);color:#fff}
 section{display:none}section.on{display:block}
 form{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;margin-bottom:16px;box-shadow:0 1px 0 var(--line)}
 label{display:block;font-size:12.5px;font-weight:700;letter-spacing:.01em;color:var(--mut);margin-bottom:4px}
@@ -85,7 +105,8 @@ td.act button{background:transparent;border:1.5px solid var(--line);border-radiu
 td.act button:hover{border-color:var(--accent);color:var(--accent)}
 .pill{display:inline-block;padding:3px 10px;font-size:12px;font-weight:800;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
 .pill.p-High,.pill.p-Outofspec,.pill.p-Repeat{background:var(--c1);color:#fff}
-.pill.p-Done,.pill.p-Pass,.pill.p-Submitted{background:var(--c2);color:#fff}
+.pill.p-Done,.pill.p-Pass,.pill.p-Submitted,.pill.p-Published,.pill.p-Normal,.pill.p-Improved,.pill.p-Muchimproved{background:var(--c2);color:#fff}
+.pill.p-Failedremake,.pill.p-Adverseevent,.pill.p-Worsened,.pill.p-High,.pill.p-Low{background:var(--c1);color:#fff}
 .late{color:var(--c1);font-weight:800}
 .empty{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:26px;color:var(--mut);text-align:center}
 .bar{height:14px;border-radius:999px;background:color-mix(in srgb,var(--accent) 15%,transparent);overflow:hidden}
@@ -215,6 +236,11 @@ nav .ic{width:18px;height:18px}
 </head>
 <body class="locked">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="g-batch"><path d="M7.4 3.2h9.2"/><path d="M9.2 3.2v4.4L5.4 16.4a3 3 0 0 0 2.7 4.3h7.8a3 3 0 0 0 2.7-4.3L14.8 7.6V3.2"/><path d="M7.1 14.2h9.8"/></g>
+<g id="g-review"><path d="M3.4 4.6h17.2l-6.6 8.1v6.6l-4 2.3v-8.9z"/></g>
+<g id="g-survey"><circle cx="9" cy="7.8" r="3.1"/><path d="M3.4 19.6c0-3.1 2.5-5.2 5.6-5.2s5.6 2.1 5.6 5.2"/><circle cx="17.2" cy="9.4" r="2.2"/><path d="M15.8 14.6c2.9-.6 5 1.3 5 4.8"/></g>
+<g id="g-lab"><path d="M8.2 3.2h8.4"/><path d="M9.6 3.2v12.4a2.9 2.9 0 0 0 5.8 0V3.2"/><path d="M9.6 11.6h5.8"/></g>
+<g id="g-case"><path d="M3.4 7.3a2 2 0 0 1 2-2h3.7l2 2.4h7.5a2 2 0 0 1 2 2v8.1a2 2 0 0 1-2 2h-13.2a2 2 0 0 1-2-2z"/><path d="M12 11.6v5M9.5 14.1h5"/></g>
 <g id="g-today"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></g>
 <g id="g-tasks"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M9.2 2.4h5.6v2.6H9.2z"/><path d="M8.2 11.2l2 2 4-4.2"/><path d="M8.2 16.4h7.6"/></g>
 <g id="g-std"><path d="M10 3.2v5.6L5.2 18.6A1.7 1.7 0 0 0 6.7 21.2h10.6a1.7 1.7 0 0 0 1.5-2.6L14 8.8V3.2"/><path d="M8.8 3.2h6.4"/><path d="M7.4 15.4h9.2"/></g>
@@ -279,6 +305,11 @@ nav .ic{width:18px;height:18px}
     <button data-v="vitro"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-vitro"/></svg><span>In vitro</span></button>
     <button data-v="lit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-lit"/></svg><span>Literature</span></button>
     <button data-v="acad"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-acad"/></svg><span>Academics</span></button>
+    <button data-v="review"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-review"/></svg><span>Reviews</span></button>
+    <button data-v="survey"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-survey"/></svg><span>Field &amp; survey</span></button>
+    <button data-v="lab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-lab"/></svg><span>Investigations</span></button>
+    <button data-v="case"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-case"/></svg><span>Cases</span></button>
+    <button data-v="form"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-batch"/></svg><span>Formulation</span></button>
   </nav>
 </div>
 
@@ -344,10 +375,11 @@ nav .ic{width:18px;height:18px}
     <div><label for="a-dose">Dose &amp; route</label><input id="a-dose" placeholder="400 mg/kg, p.o."></div>
     <div><label for="a-date">Date</label><input id="a-date" type="date"></div>
     <div><label for="a-stage">Stage</label><select id="a-stage"><option>Acclimatisation</option><option>Dosing</option><option>Observation</option><option>Sample collection</option><option>Sacrifice / histopath</option><option>Data analysed</option></select></div>
+    <div><label for="a-branch">Branch / department</label><select id="a-branch"><option>Ilmul Advia (pharmacology)</option><option>Moalajat (medicine)</option><option>Ilmul Saidla (pharmacy)</option><option>Jarahat (surgery)</option><option>Ilmul Qabalat wa Amraze Niswan (obs &amp; gynae)</option><option>Ilmul Atfal (paediatrics)</option><option>Tahaffuzi wa Samaji Tib (PSM)</option><option>Mahiyatul Amraz (pathology)</option><option>Munafeul Aza (physiology)</option><option>Tashreeh (anatomy)</option><option>Kulliyat (basic principles)</option><option>Ain Uzn Anf Halaq wa Asnan (ENT &amp; dentistry)</option><option>Amraze Jild wa Tazeeniyat (dermatology)</option><option>Ilmul Nafsiyat (psychiatry)</option><option>Ilaj bit Tadbeer (regimenal therapy)</option><option>Tibbe Qanooni (forensic medicine)</option><option>Tarikh-e-Tib (history of medicine)</option><option>Other / interdisciplinary</option></select></div>
     <div class="wide"><label for="a-obs">Observation / reading</label><textarea id="a-obs" placeholder="Paw volume at 0, 1, 2, 3 h; body weight; any mortality or adverse sign"></textarea></div>
     <div><button class="add" type="submit">Add entry</button></div>
   </form>
-  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Study</th><th>Group</th><th>Species</th><th>n</th><th>Dose</th><th>Stage</th><th>Protocol</th><th>Observation</th><th></th></tr></thead><tbody id="b-animal"></tbody></table></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Study</th><th>Group</th><th>Species</th><th>n</th><th>Dose</th><th>Stage</th><th>Protocol</th><th>Branch</th><th>Observation</th><th></th></tr></thead><tbody id="b-animal"></tbody></table></div>
   <div id="e-animal"></div>
   <p class="note">Animal work only against a current institutional ethics approval; record mortality and adverse signs as they happen, not at the end.</p>
 </section>
@@ -385,10 +417,11 @@ nav .ic{width:18px;height:18px}
     <div><label for="c-val">Value / reading</label><input id="c-val" placeholder="14"></div>
     <div><label for="c-date">Date</label><input id="c-date" type="date"></div>
     <div><label for="c-stat">Status</label><select id="c-stat"><option>Planned</option><option>Screened</option><option>Enrolled</option><option>Ongoing</option><option>Completed</option><option>Withdrawn</option><option>Lost to follow-up</option></select></div>
+    <div><label for="c-branch">Branch / department</label><select id="c-branch"><option>Moalajat (medicine)</option><option>Ilmul Advia (pharmacology)</option><option>Ilmul Saidla (pharmacy)</option><option>Jarahat (surgery)</option><option>Ilmul Qabalat wa Amraze Niswan (obs &amp; gynae)</option><option>Ilmul Atfal (paediatrics)</option><option>Tahaffuzi wa Samaji Tib (PSM)</option><option>Mahiyatul Amraz (pathology)</option><option>Munafeul Aza (physiology)</option><option>Tashreeh (anatomy)</option><option>Kulliyat (basic principles)</option><option>Ain Uzn Anf Halaq wa Asnan (ENT &amp; dentistry)</option><option>Amraze Jild wa Tazeeniyat (dermatology)</option><option>Ilmul Nafsiyat (psychiatry)</option><option>Ilaj bit Tadbeer (regimenal therapy)</option><option>Tibbe Qanooni (forensic medicine)</option><option>Tarikh-e-Tib (history of medicine)</option><option>Other / interdisciplinary</option></select></div>
     <div class="wide"><label for="c-ae">Adverse event / remarks</label><input id="c-ae" placeholder="None reported"></div>
     <div><button class="add" type="submit">Add record</button></div>
   </form>
-  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Study</th><th>CTRI</th><th>Participant</th><th>Group</th><th>Visit</th><th>Outcome</th><th>Value</th><th>Status</th><th>AE / remarks</th><th></th></tr></thead><tbody id="b-clinical"></tbody></table></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Study</th><th>CTRI</th><th>Participant</th><th>Group</th><th>Visit</th><th>Outcome</th><th>Value</th><th>Status</th><th>Branch</th><th>AE / remarks</th><th></th></tr></thead><tbody id="b-clinical"></tbody></table></div>
   <div id="e-clinical"></div>
   <p class="note">Human studies only under a current ethics committee approval and written informed consent. Report adverse events to the committee on their timeline, not at the end of the study.</p>
 </section>
@@ -417,6 +450,119 @@ nav .ic{width:18px;height:18px}
   </form>
   <div class="scroll"><table class="stack"><thead><tr><th>Due</th><th>Subject</th><th>Type</th><th>Topic</th><th>Status</th><th>Hrs</th><th>Marks</th><th>Faculty</th><th>Notes</th><th></th></tr></thead><tbody id="b-acad"></tbody></table></div>
   <div id="e-acad"></div>
+</section>
+
+
+<section id="v-review">
+  <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-review"/></svg><span>Reviews &amp; meta-analysis</span></h2>
+  <p class="sub">Systematic reviews, scoping reviews and meta-analyses &mdash; screening counts, effect size and quality tool in one row, ready for the PRISMA flow diagram.</p>
+  <form id="f-review">
+    <div class="wide"><label for="rv-topic">Review question</label><input id="rv-topic" required placeholder="Efficacy of Unani regimenal therapy in knee osteoarthritis"></div>
+    <div><label for="rv-type">Type</label><select id="rv-type"><option>Systematic review</option><option>Meta-analysis</option><option>Systematic review + meta-analysis</option><option>Scoping review</option><option>Narrative review</option><option>Rapid review</option><option>Bibliometric analysis</option><option>Classical text review</option><option>Case series review</option></select></div>
+    <div><label for="rv-reg">Registration (PROSPERO)</label><input id="rv-reg" placeholder="CRD42026000000"></div>
+    <div><label for="rv-db">Databases searched</label><input id="rv-db" placeholder="PubMed, Scopus, Cochrane, DHARA"></div>
+    <div><label for="rv-screen">Records screened</label><input id="rv-screen" type="number" min="0" step="1" placeholder="640"></div>
+    <div><label for="rv-incl">Studies included</label><input id="rv-incl" type="number" min="0" step="1" placeholder="12"></div>
+    <div><label for="rv-part">Participants pooled</label><input id="rv-part" type="number" min="0" step="1" placeholder="1184"></div>
+    <div><label for="rv-eff">Effect estimate</label><input id="rv-eff" placeholder="SMD -0.62 (95% CI -0.91, -0.33)"></div>
+    <div><label for="rv-i2">Heterogeneity I&sup2;</label><input id="rv-i2" placeholder="48 %"></div>
+    <div><label for="rv-qual">Quality / RoB tool</label><select id="rv-qual"><option>Cochrane RoB 2</option><option>ROBINS-I</option><option>Newcastle-Ottawa</option><option>JADAD</option><option>AMSTAR 2</option><option>JBI checklist</option><option>GRADE</option><option>Not applicable</option></select></div>
+    <div><label for="rv-date">Date</label><input id="rv-date" type="date"></div>
+    <div><label for="rv-stat">Stage</label><select id="rv-stat"><option>Protocol</option><option>Registered</option><option>Searching</option><option>Title/abstract screening</option><option>Full text screening</option><option>Data extraction</option><option>Quality assessment</option><option>Analysis</option><option>Drafting</option><option>Submitted</option><option>Published</option></select></div>
+    <div><label for="rv-branch">Branch / department</label><select id="rv-branch"><option>Moalajat (medicine)</option><option>Ilmul Advia (pharmacology)</option><option>Ilmul Saidla (pharmacy)</option><option>Jarahat (surgery)</option><option>Ilmul Qabalat wa Amraze Niswan (obs &amp; gynae)</option><option>Ilmul Atfal (paediatrics)</option><option>Tahaffuzi wa Samaji Tib (PSM)</option><option>Mahiyatul Amraz (pathology)</option><option>Munafeul Aza (physiology)</option><option>Tashreeh (anatomy)</option><option>Kulliyat (basic principles)</option><option>Ain Uzn Anf Halaq wa Asnan (ENT &amp; dentistry)</option><option>Amraze Jild wa Tazeeniyat (dermatology)</option><option>Ilmul Nafsiyat (psychiatry)</option><option>Ilaj bit Tadbeer (regimenal therapy)</option><option>Tibbe Qanooni (forensic medicine)</option><option>Tarikh-e-Tib (history of medicine)</option><option>Other / interdisciplinary</option></select></div>
+    <div class="wide"><label for="rv-note">Notes</label><input id="rv-note" placeholder="2 studies await full text; funnel plot pending"></div>
+    <div><button class="add" type="submit">Add review</button></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Question</th><th>Type</th><th>Registration</th><th>Screened</th><th>Included</th><th>Participants</th><th>Effect</th><th>I&sup2;</th><th>Quality tool</th><th>Stage</th><th>Branch</th><th>Notes</th><th></th></tr></thead><tbody id="b-review"></tbody></table></div>
+  <div id="e-review"></div>
+</section>
+
+<section id="v-survey">
+  <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-survey"/></svg><span>Field &amp; survey</span></h2>
+  <p class="sub">Community and PSM-style work &mdash; sampling, target versus collected, and the tool used. Record locality and codes, never a respondent&rsquo;s name.</p>
+  <form id="f-survey">
+    <div class="wide"><label for="sv-topic">Study / topic</label><input id="sv-topic" required placeholder="KAP on Unani self-medication among urban households"></div>
+    <div><label for="sv-design">Design</label><select id="sv-design"><option>Cross-sectional</option><option>KAP survey</option><option>Cohort</option><option>Case-control</option><option>Community-based trial</option><option>Qualitative / FGD</option><option>In-depth interview</option><option>Mixed methods</option><option>Screening camp</option></select></div>
+    <div><label for="sv-site">Setting / locality</label><input id="sv-site" placeholder="Ward 12, urban field practice area"></div>
+    <div><label for="sv-samp">Sampling method</label><select id="sv-samp"><option>Simple random</option><option>Systematic random</option><option>Stratified</option><option>Cluster</option><option>Multistage</option><option>Purposive</option><option>Convenience</option><option>Snowball</option></select></div>
+    <div><label for="sv-target">Sample size (target)</label><input id="sv-target" type="number" min="0" step="1" placeholder="384"></div>
+    <div><label for="sv-got">Collected so far</label><input id="sv-got" type="number" min="0" step="1" placeholder="117"></div>
+    <div><label for="sv-tool">Tool / schedule</label><input id="sv-tool" placeholder="Pretested semi-structured questionnaire"></div>
+    <div><label for="sv-eth">Ethics / consent ref</label><input id="sv-eth" placeholder="IEC/2026/09"></div>
+    <div><label for="sv-date">Date</label><input id="sv-date" type="date"></div>
+    <div><label for="sv-stat">Status</label><select id="sv-stat"><option>Planned</option><option>Tool pretesting</option><option>Collecting</option><option>Data entry</option><option>Cleaning</option><option>Analysed</option><option>Written up</option></select></div>
+    <div><label for="sv-branch">Branch / department</label><select id="sv-branch"><option>Tahaffuzi wa Samaji Tib (PSM)</option><option>Moalajat (medicine)</option><option>Ilmul Advia (pharmacology)</option><option>Ilmul Saidla (pharmacy)</option><option>Jarahat (surgery)</option><option>Ilmul Qabalat wa Amraze Niswan (obs &amp; gynae)</option><option>Ilmul Atfal (paediatrics)</option><option>Mahiyatul Amraz (pathology)</option><option>Munafeul Aza (physiology)</option><option>Tashreeh (anatomy)</option><option>Kulliyat (basic principles)</option><option>Ain Uzn Anf Halaq wa Asnan (ENT &amp; dentistry)</option><option>Amraze Jild wa Tazeeniyat (dermatology)</option><option>Ilmul Nafsiyat (psychiatry)</option><option>Ilaj bit Tadbeer (regimenal therapy)</option><option>Tibbe Qanooni (forensic medicine)</option><option>Tarikh-e-Tib (history of medicine)</option><option>Other / interdisciplinary</option></select></div>
+    <div class="wide"><label for="sv-note">Notes</label><input id="sv-note" placeholder="Non-response high in evening visits; shift to weekends"></div>
+    <div><button class="add" type="submit">Add entry</button></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Study</th><th>Design</th><th>Setting</th><th>Sampling</th><th>Progress</th><th>Tool</th><th>Ethics ref</th><th>Status</th><th>Branch</th><th>Notes</th><th></th></tr></thead><tbody id="b-survey"></tbody></table></div>
+  <div id="e-survey"></div>
+</section>
+
+<section id="v-lab">
+  <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-lab"/></svg><span>Lab investigations</span></h2>
+  <p class="sub">Pathology, haematology, biochemistry and physiology readings &mdash; value against reference range, with the method used.</p>
+  <form id="f-lab">
+    <div><label for="lb-code">Subject / specimen code</label><input id="lb-code" placeholder="P-014 / G3-R2"></div>
+    <div><label for="lb-spec">Specimen</label><select id="lb-spec"><option>Whole blood</option><option>Serum</option><option>Plasma</option><option>Urine</option><option>Stool</option><option>Sputum</option><option>Tissue / biopsy</option><option>Slide / smear</option><option>Swab</option><option>Not applicable</option></select></div>
+    <div><label for="lb-group">Branch / panel</label><select id="lb-group"><option>Haematology</option><option>Biochemistry</option><option>Histopathology</option><option>Cytology</option><option>Microbiology</option><option>Immunology / serology</option><option>Physiology</option><option>Radiology</option></select></div>
+    <div class="wide"><label for="lb-test">Test / parameter</label><input id="lb-test" required placeholder="Serum ALT (SGPT)"></div>
+    <div><label for="lb-val">Value</label><input id="lb-val" placeholder="38"></div>
+    <div><label for="lb-unit">Unit</label><input id="lb-unit" placeholder="U/L"></div>
+    <div><label for="lb-ref">Reference range</label><input id="lb-ref" placeholder="7 - 56 U/L"></div>
+    <div><label for="lb-flag">Interpretation</label><select id="lb-flag"><option>Normal</option><option>Low</option><option>High</option><option>Borderline</option><option>Awaited</option><option>Repeat</option></select></div>
+    <div><label for="lb-meth">Method / instrument</label><input id="lb-meth" placeholder="Autoanalyser, kinetic UV"></div>
+    <div><label for="lb-date">Date</label><input id="lb-date" type="date"></div>
+    <div><label for="lb-branch">Branch / department</label><select id="lb-branch"><option>Mahiyatul Amraz (pathology)</option><option>Moalajat (medicine)</option><option>Ilmul Advia (pharmacology)</option><option>Ilmul Saidla (pharmacy)</option><option>Jarahat (surgery)</option><option>Ilmul Qabalat wa Amraze Niswan (obs &amp; gynae)</option><option>Ilmul Atfal (paediatrics)</option><option>Tahaffuzi wa Samaji Tib (PSM)</option><option>Munafeul Aza (physiology)</option><option>Tashreeh (anatomy)</option><option>Kulliyat (basic principles)</option><option>Ain Uzn Anf Halaq wa Asnan (ENT &amp; dentistry)</option><option>Amraze Jild wa Tazeeniyat (dermatology)</option><option>Ilmul Nafsiyat (psychiatry)</option><option>Ilaj bit Tadbeer (regimenal therapy)</option><option>Tibbe Qanooni (forensic medicine)</option><option>Tarikh-e-Tib (history of medicine)</option><option>Other / interdisciplinary</option></select></div>
+    <div class="wide"><label for="lb-note">Notes</label><input id="lb-note" placeholder="Sample slightly haemolysed; repeat advised"></div>
+    <div><button class="add" type="submit">Add result</button></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Code</th><th>Panel</th><th>Test</th><th>Value</th><th>Unit</th><th>Reference</th><th>Reading</th><th>Specimen</th><th>Method</th><th>Branch</th><th>Notes</th><th></th></tr></thead><tbody id="b-lab"></tbody></table></div>
+  <div id="e-lab"></div>
+</section>
+
+<section id="v-case">
+  <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-case"/></svg><span>Case &amp; procedure log</span></h2>
+  <p class="sub">Case reports, surgical procedures and regimenal therapy (Ilaj bil Tadbeer) sessions, with outcome and follow-up. Patient code only.</p>
+  <form id="f-case">
+    <div><label for="cs-code">Case code</label><input id="cs-code" required placeholder="C-021"></div>
+    <div><label for="cs-type">Type</label><select id="cs-type"><option>Case report</option><option>Case series</option><option>Surgical procedure</option><option>Minor procedure (OPD)</option><option>Hijama (cupping)</option><option>Fasd (venesection)</option><option>Dalak (massage)</option><option>Hammam</option><option>Riyazat (exercise)</option><option>Taleeq / Irsal-e-Alaq</option><option>Dietotherapy (Ilaj bil Ghiza)</option><option>Pharmacotherapy (Ilaj bil Dawa)</option><option>Follow-up visit</option></select></div>
+    <div class="wide"><label for="cs-diag">Diagnosis</label><input id="cs-diag" required placeholder="Waja-ul-Mafasil (osteoarthritis), right knee"></div>
+    <div><label for="cs-session">Session / sitting</label><input id="cs-session" placeholder="3 of 6"></div>
+    <div><label for="cs-date">Date</label><input id="cs-date" type="date"></div>
+    <div><label for="cs-out">Outcome</label><select id="cs-out"><option>Improved</option><option>Much improved</option><option>No change</option><option>Worsened</option><option>Adverse event</option><option>Referred</option><option>Lost to follow-up</option><option>Ongoing</option></select></div>
+    <div><label for="cs-next">Next review on</label><input id="cs-next" type="date"></div>
+    <div><label for="cs-branch">Branch / department</label><select id="cs-branch"><option>Moalajat (medicine)</option><option>Ilmul Advia (pharmacology)</option><option>Ilmul Saidla (pharmacy)</option><option>Jarahat (surgery)</option><option>Ilmul Qabalat wa Amraze Niswan (obs &amp; gynae)</option><option>Ilmul Atfal (paediatrics)</option><option>Tahaffuzi wa Samaji Tib (PSM)</option><option>Mahiyatul Amraz (pathology)</option><option>Munafeul Aza (physiology)</option><option>Tashreeh (anatomy)</option><option>Kulliyat (basic principles)</option><option>Ain Uzn Anf Halaq wa Asnan (ENT &amp; dentistry)</option><option>Amraze Jild wa Tazeeniyat (dermatology)</option><option>Ilmul Nafsiyat (psychiatry)</option><option>Ilaj bit Tadbeer (regimenal therapy)</option><option>Tibbe Qanooni (forensic medicine)</option><option>Tarikh-e-Tib (history of medicine)</option><option>Other / interdisciplinary</option></select></div>
+    <div class="wide"><label for="cs-find">Findings / procedure note</label><textarea id="cs-find" placeholder="Pain score 7 to 4; swelling reduced; no bleeding at cup sites"></textarea></div>
+    <div><button class="add" type="submit">Add case entry</button></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Case</th><th>Type</th><th>Diagnosis</th><th>Session</th><th>Outcome</th><th>Next review</th><th>Branch</th><th>Findings</th><th></th></tr></thead><tbody id="b-case"></tbody></table></div>
+  <div id="e-case"></div>
+  <p class="note">Patient work only under ethics approval and consent. Keep names, phone numbers and hospital IDs out of this register &mdash; a code is enough to link back to your own master sheet.</p>
+</section>
+
+
+<section id="v-form">
+  <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-batch"/></svg><span>Formulation &amp; batch</span></h2>
+  <p class="sub">Ilmul Saidla work &mdash; preparing a compound formulation: batch, dosage form, yield and the quality checks on it.</p>
+  <form id="f-form">
+    <div class="wide"><label for="fm-name">Formulation</label><input id="fm-name" required placeholder="Majoon Suranjan"></div>
+    <div><label for="fm-dose">Dosage form</label><select id="fm-dose"><option>Safoof (powder)</option><option>Majoon (confection)</option><option>Habb (pill)</option><option>Qurs (tablet)</option><option>Sharbat (syrup)</option><option>Joshanda (decoction)</option><option>Arq (distillate)</option><option>Khamira</option><option>Itrifal</option><option>Laooq</option><option>Roghan (oil)</option><option>Marham (ointment)</option><option>Zimad (paste)</option><option>Capsule</option><option>Extract</option></select></div>
+    <div><label for="fm-batch">Batch number</label><input id="fm-batch" placeholder="MS/2026/04"></div>
+    <div><label for="fm-src">Source text / reference</label><input id="fm-src" placeholder="Qarabadeen Majeedi, p. 214"></div>
+    <div><label for="fm-ing">Ingredients (count)</label><input id="fm-ing" type="number" min="0" step="1" placeholder="9"></div>
+    <div><label for="fm-size">Batch size</label><input id="fm-size" placeholder="500 g"></div>
+    <div><label for="fm-yield">Yield</label><input id="fm-yield" placeholder="462 g (92.4 %)"></div>
+    <div><label for="fm-qc">Quality check</label><select id="fm-qc"><option>Not started</option><option>Organoleptic done</option><option>Physicochemical done</option><option>Microbial done</option><option>Heavy metals done</option><option>Full QC passed</option><option>Failed &mdash; remake</option></select></div>
+    <div><label for="fm-store">Storage / packing</label><input id="fm-store" placeholder="Amber glass jar, ambient"></div>
+    <div><label for="fm-date">Date</label><input id="fm-date" type="date"></div>
+    <div><label for="fm-branch">Branch / department</label><select id="fm-branch"><option>Ilmul Saidla (pharmacy)</option><option>Moalajat (medicine)</option><option>Ilmul Advia (pharmacology)</option><option>Jarahat (surgery)</option><option>Ilmul Qabalat wa Amraze Niswan (obs &amp; gynae)</option><option>Ilmul Atfal (paediatrics)</option><option>Tahaffuzi wa Samaji Tib (PSM)</option><option>Mahiyatul Amraz (pathology)</option><option>Munafeul Aza (physiology)</option><option>Tashreeh (anatomy)</option><option>Kulliyat (basic principles)</option><option>Ain Uzn Anf Halaq wa Asnan (ENT &amp; dentistry)</option><option>Amraze Jild wa Tazeeniyat (dermatology)</option><option>Ilmul Nafsiyat (psychiatry)</option><option>Ilaj bit Tadbeer (regimenal therapy)</option><option>Tibbe Qanooni (forensic medicine)</option><option>Tarikh-e-Tib (history of medicine)</option><option>Other / interdisciplinary</option></select></div>
+    
+<div class="wide"><label for="fm-note">Notes</label><input id="fm-note" placeholder="Qiwam slightly hard; reduce heating by 5 min next batch"></div>
+    <div><button class="add" type="submit">Add batch</button></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Formulation</th><th>Dosage form</th><th>Batch</th><th>Reference</th><th>Ingredients</th><th>Batch size</th><th>Yield</th><th>Quality check</th><th>Storage</th><th>Branch</th><th>Notes</th><th></th></tr></thead><tbody id="b-form"></tbody></table></div>
+  <div id="e-form"></div>
 </section>
 
 <section id="v-lit">
@@ -465,8 +611,8 @@ nav .ic{width:18px;height:18px}
 
 <script>
 {
-const COLS=['tasks','std','animal','thesis','clinical','vitro','lit','acad'];
-const state={tasks:[],std:[],animal:[],thesis:[],clinical:[],vitro:[],lit:[],acad:[]};
+const COLS=['tasks','std','animal','thesis','clinical','vitro','lit','acad','review','survey','lab','case','form'];
+const state={tasks:[],std:[],animal:[],thesis:[],clinical:[],vitro:[],lit:[],acad:[],review:[],survey:[],lab:[],case:[],form:[]};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const val=id=>document.getElementById(id).value.trim();
@@ -539,6 +685,7 @@ function sortAll(){
   state.vitro.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   state.lit.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   state.acad.sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999')));
+  for(const c of ['review','survey','lab','case','form'])state[c].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
 }
 
 /* rendering */
@@ -565,7 +712,7 @@ function render(){
 
   document.getElementById('b-animal').innerHTML=state.animal.map(r=>'<tr>'
     +'<td>'+esc(r.date)+'</td><td>'+esc(r.study)+'</td><td>'+esc(r.group)+'</td><td>'+esc(r.species)+'</td><td>'+esc(r.n)+'</td>'
-    +'<td>'+esc(r.dose)+'</td><td>'+pill(r.stage)+'</td><td>'+esc(r.proto)+'</td><td>'+esc(r.obs)+'</td>'
+    +'<td>'+esc(r.dose)+'</td><td>'+pill(r.stage)+'</td><td>'+esc(r.proto)+'</td><td>'+esc(r.branch)+'</td><td>'+esc(r.obs)+'</td>'
     +'<td class="act">'+rowEnd('animal',r.id)+'</td></tr>').join('');
   empty('animal','No animal experiment entries yet.');
 
@@ -579,7 +726,7 @@ function render(){
 
   document.getElementById('b-clinical').innerHTML=state.clinical.map(r=>'<tr>'
     +'<td>'+esc(r.date)+'</td><td>'+esc(r.study)+'</td><td>'+esc(r.reg)+'</td><td>'+esc(r.pid)+'</td><td>'+esc(r.group)+'</td>'
-    +'<td>'+esc(r.visit)+'</td><td>'+esc(r.out)+'</td><td>'+esc(r.value)+'</td><td>'+pill(r.status)+'</td><td>'+esc(r.ae)+'</td>'
+    +'<td>'+esc(r.visit)+'</td><td>'+esc(r.out)+'</td><td>'+esc(r.value)+'</td><td>'+pill(r.status)+'</td><td>'+esc(r.branch)+'</td><td>'+esc(r.ae)+'</td>'
     +'<td class="act">'+rowEnd('clinical',r.id)+'</td></tr>').join('');
   empty('clinical','No clinical records yet.');
 
@@ -601,6 +748,39 @@ function render(){
     +'<td>'+pill(r.status)+'</td><td>'+esc(r.hrs)+'</td><td>'+esc(r.marks)+'</td><td>'+esc(r.fac)+'</td><td>'+esc(r.note)+'</td>'
     +'<td class="act">'+rowEnd('acad',r.id)+'</td></tr>').join('');
   empty('acad','Nothing from the course logged yet.');
+
+  document.getElementById('b-review').innerHTML=state.review.map(r=>'<tr>'
+    +'<td>'+esc(r.date)+'</td><td>'+esc(r.topic)+'</td><td>'+esc(r.type)+'</td><td>'+esc(r.reg)+'</td><td>'+esc(r.screen)+'</td>'
+    +'<td>'+esc(r.incl)+'</td><td>'+esc(r.part)+'</td><td>'+esc(r.eff)+'</td><td>'+esc(r.i2)+'</td><td>'+esc(r.qual)+'</td>'
+    +'<td>'+pill(r.status)+'</td><td>'+esc(r.branch)+'</td><td>'+esc(r.note)+'</td><td class="act">'+rowEnd('review',r.id)+'</td></tr>').join('');
+  empty('review','No reviews logged yet.');
+
+  document.getElementById('b-survey').innerHTML=state.survey.map(r=>{
+    const t=Number(r.target)||0,g=Number(r.got)||0,pc=t?Math.min(100,Math.round(g/t*100)):0;
+    return '<tr><td>'+esc(r.date)+'</td><td>'+esc(r.topic)+'</td><td>'+esc(r.design)+'</td><td>'+esc(r.site)+'</td><td>'+esc(r.samp)+'</td>'
+    +'<td>'+(t?'<div class="bar"><i style="width:'+pc+'%"></i></div>'+g+' / '+t+' ('+pc+'%)':esc(g||''))+'</td>'
+    +'<td>'+esc(r.tool)+'</td><td>'+esc(r.eth)+'</td><td>'+pill(r.status)+'</td><td>'+esc(r.branch)+'</td><td>'+esc(r.note)+'</td>'
+    +'<td class="act">'+rowEnd('survey',r.id)+'</td></tr>';}).join('');
+  empty('survey','No field work logged yet.');
+
+  document.getElementById('b-lab').innerHTML=state.lab.map(r=>'<tr>'
+    +'<td>'+esc(r.date)+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.group)+'</td><td>'+esc(r.test)+'</td><td>'+esc(r.value)+'</td>'
+    +'<td>'+esc(r.unit)+'</td><td>'+esc(r.ref)+'</td><td>'+pill(r.flag)+'</td><td>'+esc(r.spec)+'</td><td>'+esc(r.meth)+'</td><td>'+esc(r.branch)+'</td><td>'+esc(r.note)+'</td>'
+    +'<td class="act">'+rowEnd('lab',r.id)+'</td></tr>').join('');
+  empty('lab','No investigations logged yet.');
+
+  document.getElementById('b-case').innerHTML=state.case.map(r=>'<tr>'
+    +'<td>'+esc(r.date)+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.type)+'</td><td>'+esc(r.diag)+'</td><td>'+esc(r.session)+'</td>'
+    +'<td>'+pill(r.out)+'</td><td>'+esc(r.next)+'</td><td>'+esc(r.branch)+'</td><td>'+esc(r.find)+'</td>'
+    +'<td class="act">'+rowEnd('case',r.id)+'</td></tr>').join('');
+  empty('case','No cases logged yet.');
+
+  document.getElementById('b-form').innerHTML=state.form.map(r=>'<tr>'
+    +'<td>'+esc(r.date)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.dose)+'</td><td>'+esc(r.batch)+'</td><td>'+esc(r.src)+'</td>'
+    +'<td>'+esc(r.ing)+'</td><td>'+esc(r.size)+'</td><td>'+esc(r.yield)+'</td><td>'+pill(r.qc)+'</td><td>'+esc(r.store)+'</td>'
+    +'<td>'+esc(r.branch)+'</td><td>'+esc(r.note)+'</td><td class="act">'+rowEnd('form',r.id)+'</td></tr>').join('');
+  empty('form','No batches prepared yet.');
+
 
   stats();
 
@@ -628,7 +808,7 @@ function agenda(){
   document.getElementById('b-today').innerHTML=rows;
   document.getElementById('e-today').innerHTML=near.length?'':'<p class="empty">Nothing due in the next seven days. Dates you add anywhere in the app show up here.</p>';
   const since=new Date(Date.parse(t+'T00:00:00')-6*86400000).toISOString().slice(0,10);
-  const wk=[['--c2','standardisation',state.std],['--c3','animal',state.animal],['--c6','in vitro',state.vitro],['--c5','clinical',state.clinical],['--c7','literature',state.lit]]
+  const wk=[['--c2','standardisation',state.std],['--c3','animal',state.animal],['--c6','in vitro',state.vitro],['--c5','clinical',state.clinical],['--c7','literature',state.lit],['--c11','investigations',state.lab],['--c12','case entries',state.case],['--c10','field',state.survey],['--c13','batches',state.form]]
     .map(([c,label,arr])=>[c,label,arr.filter(r=>r.date&&r.date>=since&&r.date<=t).length])
     .filter(x=>x[2]>0);
   document.getElementById('b-week').innerHTML=wk.length
@@ -656,6 +836,11 @@ function stats(){
     ['In vitro',state.vitro.length,false],
     ['Papers incl.',state.lit.reduce((n,r)=>n+(Number(r.incl)||0),0),false],
     ['Coursework',acOpen.length,acOpen.some(r=>r.due&&r.due<today())],
+    ['Investigations',state.lab.length,false],
+    ['Case entries',state.case.length,false],
+    ['Reviews',state.review.length,false],
+    ['Field entries',state.survey.length,false],
+    ['Batches',state.form.length,false],
     ['Words',tgt?words+' / '+tgt:words,false]
   ];
   document.getElementById('stats').innerHTML=cells.map(c=>'<div class="stat'+(c[2]?' hot':'')+'"><b>'+esc(c[1])+'</b><span>'+esc(c[0])+'</span></div>').join('');
@@ -669,7 +854,7 @@ document.getElementById('f-std').addEventListener('submit',e=>{e.preventDefault(
   save('std',{id:nid(),sample:val('s-sample'),batch:val('s-batch'),param:val('s-param'),value:val('s-val'),spec:val('s-spec'),rep:num('s-rep'),date:val('s-date')||today(),status:val('s-stat'),note:val('s-note'),at:new Date().toISOString()});
   e.target.reset();document.getElementById('s-sample').focus();});
 document.getElementById('f-animal').addEventListener('submit',e=>{e.preventDefault();
-  save('animal',{id:nid(),proto:val('a-proto'),study:val('a-study'),species:val('a-species'),group:val('a-group'),n:num('a-n'),dose:val('a-dose'),date:val('a-date')||today(),stage:val('a-stage'),obs:val('a-obs'),at:new Date().toISOString()});
+  save('animal',{id:nid(),branch:val('a-branch'),proto:val('a-proto'),study:val('a-study'),species:val('a-species'),group:val('a-group'),n:num('a-n'),dose:val('a-dose'),date:val('a-date')||today(),stage:val('a-stage'),obs:val('a-obs'),at:new Date().toISOString()});
   e.target.reset();document.getElementById('a-study').focus();});
 document.getElementById('f-thesis').addEventListener('submit',e=>{e.preventDefault();
   save('thesis',{id:nid(),doc:val('w-doc'),sec:val('w-sec'),status:val('w-stat'),target:num('w-target'),done:num('w-done'),refs:num('w-refs'),due:val('w-due'),note:val('w-note'),at:new Date().toISOString()});
@@ -677,10 +862,27 @@ document.getElementById('f-thesis').addEventListener('submit',e=>{e.preventDefau
 
 
 document.getElementById('f-clinical').addEventListener('submit',e=>{e.preventDefault();
-  save('clinical',{id:nid(),study:val('c-study'),reg:val('c-reg'),design:val('c-design'),site:val('c-site'),pid:val('c-pid'),group:val('c-group'),visit:val('c-visit'),out:val('c-out'),value:val('c-val'),date:val('c-date')||today(),status:val('c-stat'),ae:val('c-ae'),at:new Date().toISOString()});
+  save('clinical',{id:nid(),branch:val('c-branch'),study:val('c-study'),reg:val('c-reg'),design:val('c-design'),site:val('c-site'),pid:val('c-pid'),group:val('c-group'),visit:val('c-visit'),out:val('c-out'),value:val('c-val'),date:val('c-date')||today(),status:val('c-stat'),ae:val('c-ae'),at:new Date().toISOString()});
   e.target.reset();document.getElementById('c-pid').focus();});
 
 
+
+document.getElementById('f-review').addEventListener('submit',e=>{e.preventDefault();
+  save('review',{id:nid(),branch:val('rv-branch'),topic:val('rv-topic'),type:val('rv-type'),reg:val('rv-reg'),db:val('rv-db'),screen:num('rv-screen'),incl:num('rv-incl'),part:num('rv-part'),eff:val('rv-eff'),i2:val('rv-i2'),qual:val('rv-qual'),date:val('rv-date')||today(),status:val('rv-stat'),note:val('rv-note'),at:new Date().toISOString()});
+  e.target.reset();document.getElementById('rv-topic').focus();});
+document.getElementById('f-survey').addEventListener('submit',e=>{e.preventDefault();
+  save('survey',{id:nid(),branch:val('sv-branch'),topic:val('sv-topic'),design:val('sv-design'),site:val('sv-site'),samp:val('sv-samp'),target:num('sv-target'),got:num('sv-got'),tool:val('sv-tool'),eth:val('sv-eth'),date:val('sv-date')||today(),status:val('sv-stat'),note:val('sv-note'),at:new Date().toISOString()});
+  e.target.reset();document.getElementById('sv-topic').focus();});
+document.getElementById('f-lab').addEventListener('submit',e=>{e.preventDefault();
+  save('lab',{id:nid(),branch:val('lb-branch'),code:val('lb-code'),spec:val('lb-spec'),group:val('lb-group'),test:val('lb-test'),value:val('lb-val'),unit:val('lb-unit'),ref:val('lb-ref'),flag:val('lb-flag'),meth:val('lb-meth'),date:val('lb-date')||today(),note:val('lb-note'),at:new Date().toISOString()});
+  e.target.reset();document.getElementById('lb-test').focus();});
+document.getElementById('f-case').addEventListener('submit',e=>{e.preventDefault();
+  save('case',{id:nid(),branch:val('cs-branch'),code:val('cs-code'),type:val('cs-type'),diag:val('cs-diag'),session:val('cs-session'),date:val('cs-date')||today(),out:val('cs-out'),next:val('cs-next'),find:val('cs-find'),at:new Date().toISOString()});
+  e.target.reset();document.getElementById('cs-code').focus();});
+
+document.getElementById('f-form').addEventListener('submit',e=>{e.preventDefault();
+  save('form',{id:nid(),name:val('fm-name'),dose:val('fm-dose'),batch:val('fm-batch'),src:val('fm-src'),ing:num('fm-ing'),size:val('fm-size'),yield:val('fm-yield'),qc:val('fm-qc'),store:val('fm-store'),date:val('fm-date')||today(),branch:val('fm-branch'),note:val('fm-note'),at:new Date().toISOString()});
+  e.target.reset();document.getElementById('fm-name').focus();});
 document.getElementById('f-acad').addEventListener('submit',e=>{e.preventDefault();
   save('acad',{id:nid(),sub:val('ac-sub'),type:val('ac-type'),topic:val('ac-topic'),due:val('ac-due'),status:val('ac-stat'),hrs:num('ac-hrs'),marks:val('ac-marks'),fac:val('ac-fac'),note:val('ac-note'),at:new Date().toISOString()});
   e.target.reset();document.getElementById('ac-topic').focus();});
@@ -736,7 +938,7 @@ document.getElementById('nav').addEventListener('click',e=>{
   for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id==='v-'+b.dataset.v);
   location.hash=b.dataset.v;
 });
-if(['today','tasks','std','animal','thesis','clinical','vitro','lit','acad'].includes(location.hash.slice(1))){
+if(['today','tasks','std','animal','thesis','clinical','vitro','lit','acad','review','survey','lab','case','form'].includes(location.hash.slice(1))){
   const b=document.querySelector('#nav button[data-v="'+location.hash.slice(1)+'"]');if(b)b.click();
 }
 
@@ -831,12 +1033,17 @@ document.getElementById('g-pass').focus();
 const COLDEF={
  tasks:{name:'daily-tasks',cols:[['title','Task'],['area','Area'],['pri','Priority'],['due','Due date'],['est','Estimated hours'],['done','Done'],['at','Added']]},
  std:{name:'standardisation',cols:[['date','Date'],['sample','Sample / drug'],['batch','Batch no'],['param','Parameter'],['value','Observed value'],['spec','Specification'],['rep','Replicates'],['status','Status'],['note','Remarks / method'],['at','Added']]},
- animal:{name:'animal-experiments',cols:[['date','Date'],['proto','IAEC protocol no'],['study','Study / model'],['species','Species / strain'],['group','Group'],['n','n per group'],['dose','Dose & route'],['stage','Stage'],['obs','Observation'],['at','Added']]},
+ animal:{name:'animal-experiments',cols:[['date','Date'],['proto','IAEC protocol no'],['study','Study / model'],['species','Species / strain'],['group','Group'],['n','n per group'],['dose','Dose & route'],['stage','Stage'],['branch','Branch'],['obs','Observation'],['at','Added']]},
  thesis:{name:'thesis-writeup',cols:[['doc','Document'],['sec','Chapter / section'],['status','Status'],['target','Target words'],['done','Written words'],['refs','Refs cited'],['due','Deadline'],['note','Next action'],['at','Added']]} ,
- clinical:{name:'clinical-research',cols:[['date','Date'],['study','Study / trial'],['reg','Registration no'],['design','Design'],['site','Site'],['pid','Participant code'],['group','Group / arm'],['visit','Visit'],['out','Outcome / parameter'],['value','Value'],['status','Status'],['ae','Adverse event / remarks'],['at','Added']]},
+ clinical:{name:'clinical-research',cols:[['date','Date'],['study','Study / trial'],['reg','Registration no'],['design','Design'],['site','Site'],['pid','Participant code'],['group','Group / arm'],['visit','Visit'],['out','Outcome / parameter'],['value','Value'],['status','Status'],['branch','Branch'],['ae','Adverse event / remarks'],['at','Added']]},
  vitro:{name:'in-vitro',cols:[['date','Date'],['assay','Assay'],['sample','Sample / extract'],['conc','Concentration'],['rep','Replicates'],['result','Result'],['ic50','IC50 / EC50'],['std','Standard / control'],['cond','Conditions'],['status','Status'],['note','Remarks'],['at','Added']]} ,
  lit:{name:'literature-search',cols:[['date','Date searched'],['topic','Topic / question'],['db','Database / source'],['q','Search string'],['filt','Filters'],['hits','Hits'],['screen','Screened'],['incl','Included'],['status','Status'],['note','Key papers / notes'],['at','Added']]} ,
- acad:{name:'academics',cols:[['due','Due / scheduled'],['sub','Subject / paper'],['type','Type'],['topic','Topic / title'],['status','Status'],['hrs','Hours spent'],['marks','Marks / grade'],['fac','Faculty / guide'],['note','Next action / notes'],['at','Added']]}
+ acad:{name:'academics',cols:[['due','Due / scheduled'],['sub','Subject / paper'],['type','Type'],['topic','Topic / title'],['status','Status'],['hrs','Hours spent'],['marks','Marks / grade'],['fac','Faculty / guide'],['note','Next action / notes'],['at','Added']]} ,
+ review:{name:'reviews-meta-analysis',cols:[['date','Date'],['topic','Review question'],['type','Type'],['reg','Registration'],['db','Databases'],['screen','Records screened'],['incl','Studies included'],['part','Participants pooled'],['eff','Effect estimate'],['i2','Heterogeneity I2'],['qual','Quality tool'],['status','Stage'],['branch','Branch'],['note','Notes'],['at','Added']]},
+ survey:{name:'field-survey',cols:[['date','Date'],['topic','Study / topic'],['design','Design'],['site','Setting'],['samp','Sampling method'],['target','Sample size target'],['got','Collected'],['tool','Tool'],['eth','Ethics ref'],['status','Status'],['branch','Branch'],['note','Notes'],['at','Added']]},
+ lab:{name:'lab-investigations',cols:[['date','Date'],['code','Subject / specimen code'],['group','Branch / panel'],['test','Test / parameter'],['value','Value'],['unit','Unit'],['ref','Reference range'],['flag','Interpretation'],['spec','Specimen'],['meth','Method'],['branch','Branch'],['note','Notes'],['at','Added']]},
+ case:{name:'case-procedure-log',cols:[['date','Date'],['code','Case code'],['type','Type'],['diag','Diagnosis'],['session','Session'],['out','Outcome'],['next','Next review'],['find','Findings'],['at','Added']]} ,
+ form:{name:'formulation-batches',cols:[['date','Date'],['name','Formulation'],['dose','Dosage form'],['batch','Batch number'],['src','Source text'],['ing','Ingredients'],['size','Batch size'],['yield','Yield'],['qc','Quality check'],['store','Storage'],['branch','Branch'],['note','Notes'],['at','Added']]}
 };
 function cell(v){
   if(v===true)return 'Yes';if(v===false)return 'No';
