@@ -13,68 +13,131 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <style>
-@font-face{font-family:'Libre Franklin';font-style:normal;font-weight:100 900;font-display:swap;src:url(lf.woff2) format('woff2')}
-:root{color-scheme:light dark;
---bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fffaf8,#2a201c);--ink:light-dark(#1a1817,#f3e7e2);
---mut:light-dark(#6b5f5a,#b6a69f);--teal:light-dark(#0d7680,#58c2cb);--claret:light-dark(#990f3d,#ff6a90);
---line:light-dark(#e6c7bf,#43332d)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
-.band{padding-block:clamp(18px,3vw,34px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+:root{color-scheme:light dark;
+--bg:light-dark(#fdf4ec,#15100e);
+--card:light-dark(#fffdfb,#241b17);
+--ink:light-dark(#171311,#f6ebe4);
+--mut:light-dark(#6d5d55,#bda89e);
+--line:light-dark(#ecd7c8,#3b2b24);
+--accent:light-dark(#b5123f,#ff6b92);
+--accent-ink:#fff;
+--c1:light-dark(#b5123f,#ff6b92);
+--c2:light-dark(#0d7680,#4fc7d2);
+--c3:light-dark(#b45309,#f0a23c);
+--c4:light-dark(#6d28a8,#c088f5);
+--c5:light-dark(#1d4ed8,#7aa2ff);
+--c6:light-dark(#047857,#34d399);
+--c7:light-dark(#9a3412,#fb923c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-tab=tasks]{--accent:var(--c1)}
+body[data-tab=std]{--accent:var(--c2)}
+body[data-tab=animal]{--accent:var(--c3)}
+body[data-tab=thesis]{--accent:var(--c4)}
+body[data-tab=clinical]{--accent:var(--c5)}
+body[data-tab=vitro]{--accent:var(--c6)}
+body[data-tab=lit]{--accent:var(--c7)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(18px,3vw,34px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.hero{background:var(--accent);color:var(--accent-ink);transition:background .25s}
+.hero h1{color:var(--accent-ink)}
+.hero p.sub{color:color-mix(in srgb,var(--accent-ink) 82%,transparent)}
+h1{font-weight:800;font-size:clamp(30px,5.4vw,50px);line-height:1.03;margin:0 0 8px;letter-spacing:-.015em}
+h2{font-weight:800;font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+h2::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--accent);margin-inline-end:9px}
+p.sub{margin:0 0 14px;max-width:62ch;font-size:15.5px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px;margin-top:16px}
+.stat{background:color-mix(in srgb,#fff 16%,transparent);border:1px solid color-mix(in srgb,#fff 28%,transparent);border-radius:14px;padding:11px 13px}
+.stat b{display:block;font-size:28px;font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.stat span{font-size:12.5px;opacity:.85;display:block;line-height:1.3}
+.stat.hot{background:color-mix(in srgb,#fff 30%,transparent)}
+nav{display:flex;gap:7px;flex-wrap:wrap;position:sticky;z-index:4;background:var(--bg);padding-block:9px}
+nav button{font:700 15px/1 "Libre Franklin",sans-serif;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:12px 16px;min-height:44px;cursor:pointer;transition:transform .12s}
+nav button:active{transform:scale(.97)}
+nav button[data-v=tasks][aria-current=true]{background:var(--c1);border-color:var(--c1);color:#fff}
+nav button[data-v=std][aria-current=true]{background:var(--c2);border-color:var(--c2);color:#fff}
+nav button[data-v=animal][aria-current=true]{background:var(--c3);border-color:var(--c3);color:#fff}
+nav button[data-v=thesis][aria-current=true]{background:var(--c4);border-color:var(--c4);color:#fff}
+nav button[data-v=clinical][aria-current=true]{background:var(--c5);border-color:var(--c5);color:#fff}
+nav button[data-v=vitro][aria-current=true]{background:var(--c6);border-color:var(--c6);color:#fff}
+nav button[data-v=lit][aria-current=true]{background:var(--c7);border-color:var(--c7);color:#fff}
+section{display:none}section.on{display:block}
+form{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;margin-bottom:16px;box-shadow:0 1px 0 var(--line)}
+label{display:block;font-size:12.5px;font-weight:700;letter-spacing:.01em;color:var(--mut);margin-bottom:4px}
+input,select,textarea{font:16px/1.4 "Libre Franklin",sans-serif;width:100%;padding:11px;min-height:46px;background:light-dark(#fff,#1a1310);color:var(--ink);border:1.5px solid var(--line);border-radius:11px}
+textarea{min-height:70px}
+input:focus,select:focus,textarea:focus{outline:2.5px solid var(--accent);outline-offset:1px;border-color:transparent}
+.wide{grid-column:1/-1}
+button.add{font:800 15px/1 "Libre Franklin",sans-serif;background:var(--accent);color:var(--accent-ink);border:0;border-radius:11px;padding:14px 18px;min-height:46px;cursor:pointer}
+button.add:active{transform:scale(.98)}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden}
+th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14.5px}
+th{font-weight:800;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);background:color-mix(in srgb,var(--accent) 9%,transparent)}
+tbody tr:last-child td{border-bottom:0}
+tr.done td{opacity:.45;text-decoration:line-through}
+td.act{white-space:nowrap;text-align:right}
+td.act button{background:transparent;border:1.5px solid var(--line);border-radius:9px;color:var(--mut);min-height:38px;padding:7px 11px;cursor:pointer;font:700 13px "Libre Franklin",sans-serif}
+td.act button:hover{border-color:var(--accent);color:var(--accent)}
+.pill{display:inline-block;padding:3px 10px;font-size:12px;font-weight:800;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.pill.p-High,.pill.p-Outofspec,.pill.p-Repeat{background:var(--c1);color:#fff}
+.pill.p-Done,.pill.p-Pass,.pill.p-Submitted{background:var(--c2);color:#fff}
+.late{color:var(--c1);font-weight:800}
+.empty{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:26px;color:var(--mut);text-align:center}
+.bar{height:14px;border-radius:999px;background:color-mix(in srgb,var(--accent) 15%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.note{font-size:13.5px;color:var(--mut);margin:10px 0 0}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+details.tools{margin-top:16px}
+details.tools>summary{font:800 14.5px/1 "Libre Franklin",sans-serif;list-style:none;cursor:pointer;background:color-mix(in srgb,#fff 16%,transparent);border:1px solid color-mix(in srgb,#fff 30%,transparent);border-radius:999px;padding:13px 17px;min-height:46px;display:inline-flex;align-items:center;gap:9px;color:inherit}
+details.tools>summary::-webkit-details-marker{display:none}
+details.tools>summary::after{content:"\25be"}
+details.tools[open]>summary::after{content:"\25b4"}
+.tools-in{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 0 0}
+.tools-in button{font:700 14px/1 "Libre Franklin",sans-serif;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:11px;padding:12px 14px;min-height:44px;cursor:pointer}
+.tools-in button:hover{border-color:var(--accent);color:var(--accent)}
+.tools-in button[disabled]{opacity:.45;cursor:default}
+.tools-in span{font-size:13.5px;font-weight:600;color:inherit;opacity:.9}
+@media(max-width:600px){
+ h1{font-size:30px}
+ p.sub{font-size:14px}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .stat{padding:8px 9px;border-radius:12px}
+ .stat b{font-size:21px}
+ .stat span{font-size:11px}
+ .band{padding-block:16px}
+ nav button{padding:11px 13px;font-size:14px}
+ table{font-size:13px}
+ .stack thead{display:none}
+ .stack tr{display:grid;padding:10px 4px;border-bottom:1px solid var(--line)}
+ .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+ .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:700;font-size:12px}
+ .stack td:empty{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@font-face{font-family:'Libre Franklin';font-style:normal;font-weight:100 900;font-display:swap;src:url(lf.woff2) format('woff2')}
 body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-#install{background:var(--teal);color:#fff;border-color:var(--teal);display:none}
-#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:max(5vw,18px)}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+nav{top:0}
+#install{background:var(--c2);color:#fff;border-color:var(--c2)}
+#gate{position:fixed;inset:0;z-index:50;background:var(--c1);color:#fff;display:grid;place-items:center;padding:max(5vw,18px)}
 #gate[hidden]{display:none}
 #gate .pane{width:100%;max-width:380px}
-#gate form{display:block;background:transparent;border:0;padding:0;margin:0}
-#gate h2{font-size:26px;font-weight:800;margin:0 0 6px;line-height:1.1}
-#gate p{color:var(--mut);font-size:14.5px;margin:0 0 16px}
-#gate label{margin-top:10px}
-#gate button{width:100%;margin-top:14px;font:800 16px/1 "Libre Franklin",sans-serif;background:var(--claret);color:#fff;border:0;padding:15px;min-height:48px;cursor:pointer}
-#gate .msg{margin-top:12px;font-size:14px;font-weight:600;color:var(--claret);min-height:20px}
-#gate .lock{width:44px;height:44px;border:3px solid var(--claret);border-radius:8px;position:relative;margin-bottom:16px}
-#gate .lock::before{content:"";position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:22px;height:18px;border:3px solid var(--claret);border-bottom:0;border-radius:11px 11px 0 0}
-#gate .lock::after{content:"";position:absolute;left:50%;top:9px;transform:translateX(-50%);width:7px;height:13px;background:var(--claret);border-radius:4px}
-#gate small{display:block;color:var(--mut);font-size:12.5px;margin-top:14px;line-height:1.45}
+#gate form{display:block;background:transparent;border:0;padding:0;margin:0;box-shadow:none}
+#gate h2{font-size:30px;font-weight:800;margin:0 0 8px;line-height:1.05;color:#fff}
+#gate h2::before{display:none}
+#gate p{color:rgba(255,255,255,.85);font-size:15px;margin:0 0 18px}
+#gate label{margin-top:12px;color:rgba(255,255,255,.85)}
+#gate input{background:rgba(255,255,255,.96);color:#171311;border:0}
+#gate input:focus{outline:3px solid #fff;outline-offset:2px}
+#gate button{width:100%;margin-top:18px;font:800 16px/1 "Libre Franklin",sans-serif;background:#fff;color:var(--c1);border:0;border-radius:12px;padding:16px;min-height:50px;cursor:pointer}
+#gate .msg{margin-top:14px;font-size:14px;font-weight:700;color:#ffe08a;min-height:20px}
+#gate .lock{width:46px;height:46px;border:3.5px solid #fff;border-radius:10px;position:relative;margin-bottom:20px}
+#gate .lock::before{content:"";position:absolute;left:50%;top:-17px;transform:translateX(-50%);width:23px;height:19px;border:3.5px solid #fff;border-bottom:0;border-radius:12px 12px 0 0}
+#gate .lock::after{content:"";position:absolute;left:50%;top:9px;transform:translateX(-50%);width:7px;height:14px;background:#fff;border-radius:4px}
+#gate small{display:block;color:rgba(255,255,255,.8);font-size:12.5px;margin-top:18px;line-height:1.5}
 body.locked>*:not(#gate){display:none}
-#lockbtn{background:var(--card)}
-.wrap{max-width:1240px;margin:0 auto}
-h1{font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px}
-h2{font-weight:800;font-size:22px;margin:0 0 4px}
-p.sub{color:var(--mut);margin:0 0 14px;max-width:62ch}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0 0}
-.stat{background:var(--card);border:1px solid var(--line);padding:10px 12px}
-.stat b{display:block;font-size:26px;font-weight:800;line-height:1.1}
-.stat span{font-size:13px;color:var(--mut)}
-.stat.hot b{color:var(--claret)}
-nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
-nav button{font:600 15px/1 "Libre Franklin",sans-serif;background:transparent;color:var(--ink);border:1px solid var(--line);padding:12px 14px;min-height:44px;cursor:pointer}
-nav button[aria-current=true]{background:var(--teal);border-color:var(--teal);color:#fff}
-section{display:none}section.on{display:block}
-form{background:var(--card);border:1px solid var(--line);padding:12px;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;margin-bottom:14px}
-label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
-input,select,textarea{font:16px/1.4 "Libre Franklin",sans-serif;width:100%;padding:9px;min-height:44px;background:light-dark(#fff,#1c1512);color:var(--ink);border:1px solid var(--line)}
-textarea{min-height:66px}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
-.wide{grid-column:1/-1}
-button.add{font:800 15px/1 "Libre Franklin",sans-serif;background:var(--claret);color:#fff;border:0;padding:13px 16px;min-height:44px;cursor:pointer}
-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
-th{font-weight:800;font-size:13px;color:var(--mut)}
-tr.done td{opacity:.5;text-decoration:line-through}
-td.act{white-space:nowrap;text-align:right}
-td.act button{background:transparent;border:1px solid var(--line);color:var(--ink);min-height:36px;padding:6px 9px;cursor:pointer;font:600 13px "Libre Franklin",sans-serif}
-.pill{display:inline-block;padding:2px 7px;font-size:12px;font-weight:600;border:1px solid var(--line)}
-.pill.p-High{background:var(--claret);color:#fff;border-color:var(--claret)}
-.pill.p-Done,.pill.p-Pass,.pill.p-Submitted{background:var(--teal);color:#fff;border-color:var(--teal)}
-.late{color:var(--claret);font-weight:800}
-.empty{background:var(--card);border:1px dashed var(--line);padding:22px;color:var(--mut)}
-.bar{height:12px;background:light-dark(#f0d8d1,#3a2b26);border:1px solid var(--line)}
-.bar i{display:block;height:100%;background:var(--teal)}
-.note{font-size:13px;color:var(--mut);margin:8px 0 0}
-.scroll{overflow-x:auto}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});</script>
 </head>
@@ -97,7 +160,7 @@ td.act button{background:transparent;border:1px solid var(--line);color:var(--in
     <small id="g-note">Your entries are encrypted on this device with this passcode. Nobody — not Claude, not the host — can read them without it, and a forgotten passcode cannot be reset.</small>
   </div>
 </div>
-<div class="band wrap">
+<div class="hero"><div class="band wrap">
   <h1>Research bench tracker</h1>
   <p class="sub">Daily work, drug standardisation parameters, animal experiments and thesis writeup — one register. <span id="sync">Works offline. Everything is stored on this device.</span></p>
   <div class="stats" id="stats"></div>
@@ -114,11 +177,16 @@ td.act button{background:transparent;border:1px solid var(--line);color:var(--in
     <span id="dl"></span>
     </div>
   </details>
+  </div></div>
+<div class="band wrap">
   <nav id="nav">
     <button data-v="tasks" aria-current="true">Daily tasks</button>
     <button data-v="std">Standardisation</button>
     <button data-v="animal">Animal experiments</button>
     <button data-v="thesis">Thesis &amp; papers</button>
+    <button data-v="clinical">Clinical research</button>
+    <button data-v="vitro">In vitro</button>
+    <button data-v="lit">Literature</button>
   </nav>
 </div>
 
@@ -198,12 +266,78 @@ td.act button{background:transparent;border:1px solid var(--line);color:var(--in
   <div class="scroll"><table class="stack"><thead><tr><th>Document</th><th>Section</th><th>Status</th><th>Progress</th><th>Refs</th><th>Deadline</th><th>Next action</th><th></th></tr></thead><tbody id="b-thesis"></tbody></table></div>
   <div id="e-thesis"></div>
 </section>
+
+<section id="v-clinical">
+  <h2>Clinical research</h2>
+  <p class="sub">Visit-wise records against your registered protocol. Use a participant <b>code</b> only &mdash; never a name, phone number or hospital ID.</p>
+  <form id="f-clinical">
+    <div><label for="c-study">Study / trial</label><input id="c-study" required placeholder="Efficacy of X in knee osteoarthritis"></div>
+    <div><label for="c-reg">Registration no. (CTRI)</label><input id="c-reg" placeholder="CTRI/2026/01/000000"></div>
+    <div><label for="c-design">Design</label><select id="c-design"><option>Observational</option><option>Single-arm pilot</option><option>Open-label</option><option>Randomised controlled</option><option>Double-blind RCT</option><option>Crossover</option><option>Phase I</option><option>Phase II</option><option>Phase III</option><option>Phase IV</option></select></div>
+    <div><label for="c-site">Site / OPD</label><input id="c-site" placeholder="Unit II, teaching hospital"></div>
+    <div><label for="c-pid">Participant code</label><input id="c-pid" placeholder="P-014"></div>
+    <div><label for="c-group">Group / arm</label><input id="c-group" placeholder="Test" ></div>
+    <div><label for="c-visit">Visit</label><select id="c-visit"><option>Screening</option><option>Baseline</option><option>Day 7</option><option>Day 14</option><option>Day 28</option><option>Day 56</option><option>End of treatment</option><option>Follow-up</option></select></div>
+    <div><label for="c-out">Outcome / parameter</label><input id="c-out" placeholder="WOMAC pain score"></div>
+    <div><label for="c-val">Value / reading</label><input id="c-val" placeholder="14"></div>
+    <div><label for="c-date">Date</label><input id="c-date" type="date"></div>
+    <div><label for="c-stat">Status</label><select id="c-stat"><option>Planned</option><option>Screened</option><option>Enrolled</option><option>Ongoing</option><option>Completed</option><option>Withdrawn</option><option>Lost to follow-up</option></select></div>
+    <div class="wide"><label for="c-ae">Adverse event / remarks</label><input id="c-ae" placeholder="None reported"></div>
+    <div><button class="add" type="submit">Add record</button></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Study</th><th>CTRI</th><th>Participant</th><th>Group</th><th>Visit</th><th>Outcome</th><th>Value</th><th>Status</th><th>AE / remarks</th><th></th></tr></thead><tbody id="b-clinical"></tbody></table></div>
+  <div id="e-clinical"></div>
+  <p class="note">Human studies only under a current ethics committee approval and written informed consent. Report adverse events to the committee on their timeline, not at the end of the study.</p>
+</section>
+
+
+<section id="v-lit">
+  <h2>Literature search</h2>
+  <p class="sub">Every search you run, with the exact string and what came out of it &mdash; so the methods chapter writes itself and no search has to be repeated.</p>
+  <form id="f-lit">
+    <div class="wide"><label for="lit-topic">Topic / question</label><input id="lit-topic" required placeholder="Anti-inflammatory activity of Nere seed"></div>
+    <div><label for="lit-db">Database / source</label><select id="lit-db"><option>PubMed</option><option>Scopus</option><option>Web of Science</option><option>Google Scholar</option><option>ScienceDirect</option><option>Cochrane Library</option><option>Embase</option><option>AYUSH Research Portal</option><option>DHARA</option><option>CTRI</option><option>Shodhganga</option><option>Classical text</option><option>Other</option></select></div>
+    <div class="wide"><label for="lit-q">Search string</label><input id="lit-q" placeholder='("Nere"[tiab] OR Parkia) AND (anti-inflammatory OR oedema)'></div>
+    <div><label for="lit-filt">Filters</label><input id="lit-filt" placeholder="2016-2026, English"></div>
+    <div><label for="lit-hits">Hits</label><input id="lit-hits" type="number" min="0" step="1" placeholder="214"></div>
+    <div><label for="lit-screen">Screened</label><input id="lit-screen" type="number" min="0" step="1" placeholder="48"></div>
+    <div><label for="lit-incl">Included</label><input id="lit-incl" type="number" min="0" step="1" placeholder="11"></div>
+    <div><label for="lit-date">Date searched</label><input id="lit-date" type="date"></div>
+    <div><label for="lit-stat">Status</label><select id="lit-stat"><option>To run</option><option>Searching</option><option>Screening</option><option>Full text pending</option><option>Extracted</option><option>Cited in draft</option></select></div>
+    <div class="wide"><label for="lit-note">Key papers / notes</label><input id="lit-note" placeholder="Sharma 2023 (dose 400 mg/kg); 2 papers behind paywall"></div>
+    <div><button class="add" type="submit">Add search</button></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Topic</th><th>Source</th><th>Search string</th><th>Filters</th><th>Hits</th><th>Screened</th><th>Included</th><th>Status</th><th>Key papers / notes</th><th></th></tr></thead><tbody id="b-lit"></tbody></table></div>
+  <div id="e-lit"></div>
+  <p class="note">Record the date with each search: reviewers ask when the search was last run, and databases keep changing underneath.</p>
+</section>
+
+<section id="v-vitro">
+  <h2>In vitro research</h2>
+  <p class="sub">Assay-wise readings with concentration and replicates, so IC50 work and repeats stay traceable.</p>
+  <form id="f-vitro">
+    <div><label for="iv-assay">Assay</label><select id="iv-assay"><option>DPPH radical scavenging</option><option>ABTS</option><option>FRAP</option><option>Total phenolic content</option><option>Total flavonoid content</option><option>MTT cytotoxicity</option><option>Brine shrimp lethality</option><option>Alpha-amylase inhibition</option><option>Alpha-glucosidase inhibition</option><option>Protein denaturation (anti-inflammatory)</option><option>Antimicrobial: zone of inhibition</option><option>MIC / MBC</option><option>Enzyme inhibition (other)</option><option>Other</option></select></div>
+    <div><label for="iv-sample">Sample / extract</label><input id="iv-sample" required placeholder="Methanolic extract, NRE-01"></div>
+    <div><label for="iv-conc">Concentration</label><input id="iv-conc" placeholder="100 &#181;g/mL"></div>
+    <div><label for="iv-rep">Replicates</label><input id="iv-rep" type="number" min="1" step="1" placeholder="3"></div>
+    <div><label for="iv-result">Result</label><input id="iv-result" placeholder="62.4 % inhibition"></div>
+    <div><label for="iv-ic50">IC50 / EC50</label><input id="iv-ic50" placeholder="78.2 &#181;g/mL"></div>
+    <div><label for="iv-std">Standard / control</label><input id="iv-std" placeholder="Ascorbic acid"></div>
+    <div><label for="iv-cond">Conditions</label><input id="iv-cond" placeholder="517 nm, 30 min, dark"></div>
+    <div><label for="iv-date">Date</label><input id="iv-date" type="date"></div>
+    <div><label for="iv-stat">Status</label><select id="iv-stat"><option>Planned</option><option>In progress</option><option>Done</option><option>Repeat</option><option>Failed</option></select></div>
+    <div class="wide"><label for="iv-note">Remarks</label><input id="iv-note" placeholder="Linear up to 200 &#181;g/mL; recheck blank"></div>
+    <div><button class="add" type="submit">Add reading</button></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Assay</th><th>Sample</th><th>Conc.</th><th>n</th><th>Result</th><th>IC50</th><th>Standard</th><th>Conditions</th><th>Status</th><th>Remarks</th><th></th></tr></thead><tbody id="b-vitro"></tbody></table></div>
+  <div id="e-vitro"></div>
+</section>
 </div>
 
 <script>
 {
-const COLS=['tasks','std','animal','thesis'];
-const state={tasks:[],std:[],animal:[],thesis:[]};
+const COLS=['tasks','std','animal','thesis','clinical','vitro','lit'];
+const state={tasks:[],std:[],animal:[],thesis:[],clinical:[],vitro:[],lit:[]};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const val=id=>document.getElementById(id).value.trim();
@@ -272,6 +406,9 @@ function sortAll(){
   state.std.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   state.animal.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   state.thesis.sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999')));
+  state.clinical.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  state.vitro.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  state.lit.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
 }
 
 /* rendering */
@@ -310,6 +447,24 @@ function render(){
       +'<td class="act">'+rowEnd('thesis',r.id)+'</td></tr>';}).join('');
   empty('thesis','No chapters tracked yet.');
 
+  document.getElementById('b-clinical').innerHTML=state.clinical.map(r=>'<tr>'
+    +'<td>'+esc(r.date)+'</td><td>'+esc(r.study)+'</td><td>'+esc(r.reg)+'</td><td>'+esc(r.pid)+'</td><td>'+esc(r.group)+'</td>'
+    +'<td>'+esc(r.visit)+'</td><td>'+esc(r.out)+'</td><td>'+esc(r.value)+'</td><td>'+pill(r.status)+'</td><td>'+esc(r.ae)+'</td>'
+    +'<td class="act">'+rowEnd('clinical',r.id)+'</td></tr>').join('');
+  empty('clinical','No clinical records yet.');
+
+  document.getElementById('b-vitro').innerHTML=state.vitro.map(r=>'<tr>'
+    +'<td>'+esc(r.date)+'</td><td>'+esc(r.assay)+'</td><td>'+esc(r.sample)+'</td><td>'+esc(r.conc)+'</td><td>'+esc(r.rep)+'</td>'
+    +'<td>'+esc(r.result)+'</td><td>'+esc(r.ic50)+'</td><td>'+esc(r.std)+'</td><td>'+esc(r.cond)+'</td><td>'+pill(r.status)+'</td><td>'+esc(r.note)+'</td>'
+    +'<td class="act">'+rowEnd('vitro',r.id)+'</td></tr>').join('');
+  empty('vitro','No in vitro readings yet.');
+
+  document.getElementById('b-lit').innerHTML=state.lit.map(r=>'<tr>'
+    +'<td>'+esc(r.date)+'</td><td>'+esc(r.topic)+'</td><td>'+esc(r.db)+'</td><td>'+esc(r.q)+'</td><td>'+esc(r.filt)+'</td>'
+    +'<td>'+esc(r.hits)+'</td><td>'+esc(r.screen)+'</td><td>'+esc(r.incl)+'</td><td>'+pill(r.status)+'</td><td>'+esc(r.note)+'</td>'
+    +'<td class="act">'+rowEnd('lit',r.id)+'</td></tr>').join('');
+  empty('lit','No searches logged yet.');
+
   stats();
 }
 function empty(col,msg){
@@ -327,6 +482,9 @@ function stats(){
     ['Std. records',state.std.length,false],
     ['Out of spec / repeat',oos,oos>0],
     ['Animal entries',state.animal.length,false],
+    ['Clinical records',state.clinical.length,false],
+    ['In vitro readings',state.vitro.length,false],
+    ['Papers included',state.lit.reduce((n,r)=>n+(Number(r.incl)||0),0),false],
     ['Words written',tgt?words+' / '+tgt:words,false]
   ];
   document.getElementById('stats').innerHTML=cells.map(c=>'<div class="stat'+(c[2]?' hot':'')+'"><b>'+esc(c[1])+'</b><span>'+esc(c[0])+'</span></div>').join('');
@@ -346,6 +504,18 @@ document.getElementById('f-thesis').addEventListener('submit',e=>{e.preventDefau
   save('thesis',{id:nid(),doc:val('w-doc'),sec:val('w-sec'),status:val('w-stat'),target:num('w-target'),done:num('w-done'),refs:num('w-refs'),due:val('w-due'),note:val('w-note'),at:new Date().toISOString()});
   e.target.reset();document.getElementById('w-sec').focus();});
 
+
+document.getElementById('f-clinical').addEventListener('submit',e=>{e.preventDefault();
+  save('clinical',{id:nid(),study:val('c-study'),reg:val('c-reg'),design:val('c-design'),site:val('c-site'),pid:val('c-pid'),group:val('c-group'),visit:val('c-visit'),out:val('c-out'),value:val('c-val'),date:val('c-date')||today(),status:val('c-stat'),ae:val('c-ae'),at:new Date().toISOString()});
+  e.target.reset();document.getElementById('c-pid').focus();});
+
+document.getElementById('f-lit').addEventListener('submit',e=>{e.preventDefault();
+  save('lit',{id:nid(),topic:val('lit-topic'),db:val('lit-db'),q:val('lit-q'),filt:val('lit-filt'),hits:num('lit-hits'),screen:num('lit-screen'),incl:num('lit-incl'),date:val('lit-date')||today(),status:val('lit-stat'),note:val('lit-note'),at:new Date().toISOString()});
+  e.target.reset();document.getElementById('lit-topic').focus();});
+document.getElementById('f-vitro').addEventListener('submit',e=>{e.preventDefault();
+  save('vitro',{id:nid(),assay:val('iv-assay'),sample:val('iv-sample'),conc:val('iv-conc'),rep:num('iv-rep'),result:val('iv-result'),ic50:val('iv-ic50'),std:val('iv-std'),cond:val('iv-cond'),date:val('iv-date')||today(),status:val('iv-stat'),note:val('iv-note'),at:new Date().toISOString()});
+  e.target.reset();document.getElementById('iv-sample').focus();});
+
 document.addEventListener('click',e=>{
   const d=e.target.dataset.del;
   if(d){const[col,id]=d.split('|');remove(col,id);return;}
@@ -353,14 +523,16 @@ document.addEventListener('click',e=>{
   if(k){const r=state.tasks.find(x=>x.id===k);if(r)save('tasks',Object.assign({},r,{done:!r.done}));}
 });
 let view='tasks';
+document.body.dataset.tab='tasks';
 document.getElementById('nav').addEventListener('click',e=>{
   const b=e.target.closest('button[data-v]');if(!b)return;
   view=b.dataset.v;
+  document.body.dataset.tab=view;
   for(const x of document.querySelectorAll('#nav button'))x.setAttribute('aria-current',String(x===b));
   for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id==='v-'+b.dataset.v);
   location.hash=b.dataset.v;
 });
-if(['tasks','std','animal','thesis'].includes(location.hash.slice(1))){
+if(['tasks','std','animal','thesis','clinical','vitro','lit'].includes(location.hash.slice(1))){
   const b=document.querySelector('#nav button[data-v="'+location.hash.slice(1)+'"]');if(b)b.click();
 }
 
@@ -435,7 +607,10 @@ const COLDEF={
  tasks:{name:'daily-tasks',cols:[['title','Task'],['area','Area'],['pri','Priority'],['due','Due date'],['est','Estimated hours'],['done','Done'],['at','Added']]},
  std:{name:'standardisation',cols:[['date','Date'],['sample','Sample / drug'],['batch','Batch no'],['param','Parameter'],['value','Observed value'],['spec','Specification'],['rep','Replicates'],['status','Status'],['note','Remarks / method'],['at','Added']]},
  animal:{name:'animal-experiments',cols:[['date','Date'],['proto','IAEC protocol no'],['study','Study / model'],['species','Species / strain'],['group','Group'],['n','n per group'],['dose','Dose & route'],['stage','Stage'],['obs','Observation'],['at','Added']]},
- thesis:{name:'thesis-writeup',cols:[['doc','Document'],['sec','Chapter / section'],['status','Status'],['target','Target words'],['done','Written words'],['refs','Refs cited'],['due','Deadline'],['note','Next action'],['at','Added']]}
+ thesis:{name:'thesis-writeup',cols:[['doc','Document'],['sec','Chapter / section'],['status','Status'],['target','Target words'],['done','Written words'],['refs','Refs cited'],['due','Deadline'],['note','Next action'],['at','Added']]} ,
+ clinical:{name:'clinical-research',cols:[['date','Date'],['study','Study / trial'],['reg','Registration no'],['design','Design'],['site','Site'],['pid','Participant code'],['group','Group / arm'],['visit','Visit'],['out','Outcome / parameter'],['value','Value'],['status','Status'],['ae','Adverse event / remarks'],['at','Added']]},
+ vitro:{name:'in-vitro',cols:[['date','Date'],['assay','Assay'],['sample','Sample / extract'],['conc','Concentration'],['rep','Replicates'],['result','Result'],['ic50','IC50 / EC50'],['std','Standard / control'],['cond','Conditions'],['status','Status'],['note','Remarks'],['at','Added']]} ,
+ lit:{name:'literature-search',cols:[['date','Date searched'],['topic','Topic / question'],['db','Database / source'],['q','Search string'],['filt','Filters'],['hits','Hits'],['screen','Screened'],['incl','Included'],['status','Status'],['note','Key papers / notes'],['at','Added']]}
 };
 function cell(v){
   if(v===true)return 'Yes';if(v===false)return 'No';
