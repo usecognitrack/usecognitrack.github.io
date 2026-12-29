@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Cognitrack">
-<meta name="app-version" content="2026-12-29.1">
+<meta name="app-version" content="2026-12-29.2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -218,6 +218,10 @@ nav .ic{width:18px;height:18px}
 .bk button{font:800 13.5px/1 "Libre Franklin",sans-serif;border:0;border-radius:10px;padding:11px 14px;min-height:42px;cursor:pointer;background:var(--c2);color:#fff}
 .bk.due button{background:var(--c1)}
 .bk #bk-res{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+
+.sub2{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;margin:30px 0 2px;padding-top:22px;border-top:2px dashed var(--line)}
+.sub2 .ic{width:30px;height:30px;padding:5px;border-radius:10px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.grp{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);padding-top:6px}
 .calc{margin-top:4px}
 .calc>summary{list-style:none;cursor:pointer;font:700 12.5px/1 "Libre Franklin",sans-serif;color:var(--accent);padding:8px 0;min-height:32px;display:flex;align-items:center;gap:6px}
 .calc>summary::-webkit-details-marker{display:none}
@@ -240,6 +244,7 @@ nav .ic{width:18px;height:18px}
 </head>
 <body class="locked">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="g-nabz"><path d="M2.6 12.4h4l2-5.2 3 10.4 2.4-7 1.8 3.4h5.6"/></g>
 <g id="g-batch"><path d="M7.4 3.2h9.2"/><path d="M9.2 3.2v4.4L5.4 16.4a3 3 0 0 0 2.7 4.3h7.8a3 3 0 0 0 2.7-4.3L14.8 7.6V3.2"/><path d="M7.1 14.2h9.8"/></g>
 <g id="g-review"><path d="M3.4 4.6h17.2l-6.6 8.1v6.6l-4 2.3v-8.9z"/></g>
 <g id="g-survey"><circle cx="9" cy="7.8" r="3.1"/><path d="M3.4 19.6c0-3.1 2.5-5.2 5.6-5.2s5.6 2.1 5.6 5.2"/><circle cx="17.2" cy="9.4" r="2.2"/><path d="M15.8 14.6c2.9-.6 5 1.3 5 4.8"/></g>
@@ -524,6 +529,48 @@ nav .ic{width:18px;height:18px}
   </form>
   <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Code</th><th>Panel</th><th>Test</th><th>Value</th><th>Unit</th><th>Reference</th><th>Reading</th><th>Specimen</th><th>Method</th><th>Branch</th><th>Notes</th><th></th></tr></thead><tbody id="b-lab"></tbody></table></div>
   <div id="e-lab"></div>
+
+  <h3 class="sub2"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-nabz"/></svg><span>Classical assessment &mdash; Nabz, Baul, Baraz, Mizaj</span></h3>
+  <p class="sub">Ajnas-e-Ashra in full, with urine and stool examination and the patient&rsquo;s mizaj &mdash; recorded alongside the modern readings above so both can be compared in one export.</p>
+  <form id="f-unani">
+    <div><label for="un-code">Subject code</label><input id="un-code" required placeholder="P-014"></div>
+    <div><label for="un-date">Date</label><input id="un-date" type="date"></div>
+    <div><label for="un-mizaj">Mizaj (temperament)</label><select id="un-mizaj"><option>Mutadil</option><option>Damwi (Har Ratab)</option><option>Safrawi (Har Yabis)</option><option>Balghami (Barid Ratab)</option><option>Saudawi (Barid Yabis)</option><option>Har</option><option>Barid</option><option>Ratab</option><option>Yabis</option><option>Not assessed</option></select></div>
+    <div><label for="un-sinn">Sinn / stage</label><select id="un-sinn"><option>Sinn-e-Numu (growth)</option><option>Sinn-e-Shabab (youth)</option><option>Sinn-e-Kuhulat (middle age)</option><option>Sinn-e-Shaikhukhat (old age)</option><option>Not recorded</option></select></div>
+
+    <div class="grp wide">Nabz &mdash; Ajnas-e-Ashra</div>
+    <div><label for="un-tool">1a. Tool (length)</label><select id="un-tool"><option>Mutadil</option><option>Taweel (long)</option><option>Qaseer (short)</option></select></div>
+    <div><label for="un-arz">1b. Arz (breadth)</label><select id="un-arz"><option>Mutadil</option><option>Areez (broad)</option><option>Zaiq (narrow)</option></select></div>
+    <div><label for="un-umq">1c. Umq (height)</label><select id="un-umq"><option>Mutadil</option><option>Shakhis (high)</option><option>Khafiz (low)</option></select></div>
+    <div><label for="un-qiwam">2. Qiwam-e-Aala (wall)</label><select id="un-qiwam"><option>Mutadil</option><option>Sulb (hard)</option><option>Layyin (soft)</option></select></div>
+    <div><label for="un-harkat">3. Zaman-e-Harkat</label><select id="un-harkat"><option>Mutadil</option><option>Saree (fast)</option><option>Batee (slow)</option></select></div>
+    <div><label for="un-quwwat">4. Quwwat-e-Nabz</label><select id="un-quwwat"><option>Mutadil</option><option>Qawi (strong)</option><option>Zaeef (weak)</option></select></div>
+    <div><label for="un-kaif">5. Kaifiyat-e-Massa</label><select id="un-kaif"><option>Mutadil</option><option>Har (warm)</option><option>Barid (cold)</option></select></div>
+    <div><label for="un-imtila">6. Imtila-e-Shiryan</label><select id="un-imtila"><option>Mutadil</option><option>Mumtali (full)</option><option>Khali (empty)</option></select></div>
+    <div><label for="un-sukoon">7. Zaman-e-Sukoon</label><select id="un-sukoon"><option>Mutadil</option><option>Mutawatir (frequent)</option><option>Mutafawit (infrequent)</option></select></div>
+    <div><label for="un-istiwa">8. Istiwa wa Ikhtilaf</label><select id="un-istiwa"><option>Mustawi (equal)</option><option>Mukhtalif (unequal)</option></select></div>
+    <div><label for="un-nazam">9. Nazam wa Adam-e-Nazam</label><select id="un-nazam"><option>Muntazim (regular)</option><option>Ghair muntazim (irregular)</option></select></div>
+    <div><label for="un-wazn">10. Wazn-e-Nabz</label><select id="un-wazn"><option>Mauzoon (in metre)</option><option>Kharij-ul-wazn (out of metre)</option><option>Not assessed</option></select></div>
+    <div><label for="un-rate">Rate (per minute)</label><input id="un-rate" type="number" min="0" step="1" placeholder="78"></div>
+
+    <div class="grp wide">Baul (urine)</div>
+    <div><label for="un-blaun">Laun (colour)</label><select id="un-blaun"><option>Asfar (yellow)</option><option>Abyaz (white / pale)</option><option>Ahmar (red)</option><option>Aswad (black)</option><option>Asfar fatih (light yellow)</option><option>Asfar ghamiq (deep yellow)</option><option>Not recorded</option></select></div>
+    <div><label for="un-bqiwam">Qiwam (consistency)</label><select id="un-bqiwam"><option>Mutadil</option><option>Raqeeq (thin)</option><option>Ghaleez (thick)</option></select></div>
+    <div><label for="un-brasub">Rasub (sediment)</label><select id="un-brasub"><option>Nil</option><option>Abyaz mustawi (white, even)</option><option>Daqeeqi (mealy)</option><option>Sahabi (cloud-like)</option><option>Damwi (blood)</option><option>Qaihi (purulent)</option><option>Ramli (sandy)</option></select></div>
+    <div><label for="un-braiha">Raiha (odour)</label><select id="un-braiha"><option>Mutadil</option><option>Kareeh (foul)</option><option>Hamiz (sour)</option><option>Adeem-ur-raiha (odourless)</option></select></div>
+    <div><label for="un-bzabad">Zabad (froth)</label><select id="un-bzabad"><option>Qaleel (scanty)</option><option>Kaseer (copious)</option><option>Nil</option></select></div>
+    <div><label for="un-bmiqdar">Miqdar (quantity)</label><select id="un-bmiqdar"><option>Mutadil</option><option>Kaseer (increased)</option><option>Qaleel (reduced)</option></select></div>
+
+    <div class="grp wide">Baraz (stool)</div>
+    <div><label for="un-zqiwam">Qiwam</label><select id="un-zqiwam"><option>Mutadil</option><option>Raqeeq (loose)</option><option>Yabis (hard)</option></select></div>
+    <div><label for="un-zlaun">Laun</label><select id="un-zlaun"><option>Asfar</option><option>Aswad</option><option>Abyaz</option><option>Akhzar (green)</option><option>Mutadil</option></select></div>
+    <div><label for="un-zraiha">Raiha</label><select id="un-zraiha"><option>Mutadil</option><option>Kareeh (foul)</option><option>Hamiz (sour)</option></select></div>
+
+    <div class="wide"><label for="un-note">Tashkhees / remarks</label><input id="un-note" placeholder="Nabz qawi wa saree; su-e-mizaj har detected"></div>
+    <div><button class="add" type="submit">Add assessment</button></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Code</th><th>Mizaj</th><th>Sinn</th><th>Nabz (Ajnas-e-Ashra)</th><th>Rate</th><th>Baul</th><th>Baraz</th><th>Remarks</th><th></th></tr></thead><tbody id="b-unani"></tbody></table></div>
+  <div id="e-unani"></div>
 </section>
 
 <section id="v-case">
@@ -616,8 +663,8 @@ nav .ic{width:18px;height:18px}
 
 <script>
 {
-const COLS=['tasks','std','animal','thesis','clinical','vitro','lit','acad','review','survey','lab','case','form'];
-const state={tasks:[],std:[],animal:[],thesis:[],clinical:[],vitro:[],lit:[],acad:[],review:[],survey:[],lab:[],case:[],form:[]};
+const COLS=['tasks','std','animal','thesis','clinical','vitro','lit','acad','review','survey','lab','case','form','unani'];
+const state={tasks:[],std:[],animal:[],thesis:[],clinical:[],vitro:[],lit:[],acad:[],review:[],survey:[],lab:[],case:[],form:[],unani:[]};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const val=id=>document.getElementById(id).value.trim();
@@ -690,7 +737,7 @@ function sortAll(){
   state.vitro.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   state.lit.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   state.acad.sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999')));
-  for(const c of ['review','survey','lab','case','form'])state[c].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  for(const c of ['review','survey','lab','case','form','unani'])state[c].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
 }
 
 /* rendering */
@@ -774,6 +821,18 @@ function render(){
     +'<td class="act">'+rowEnd('lab',r.id)+'</td></tr>').join('');
   empty('lab','No investigations logged yet.');
 
+  document.getElementById('b-unani').innerHTML=state.unani.map(r=>{
+    const NORM=['Mutadil','Not assessed','Not recorded','Nil','Mustawi (equal)','Muntazim (regular)','Mauzoon (in metre)','Qaleel (scanty)','Asfar (yellow)','Asfar'];
+    const odd=a=>a.filter(x=>x&&NORM.indexOf(x)<0).map(x=>x.split(' (')[0]);
+    const nabz=odd([r.tool,r.arz,r.umq,r.qiwam,r.harkat,r.quwwat,r.kaif,r.imtila,r.sukoon,r.istiwa,r.nazam,r.wazn]).join(', ')||'Mutadil throughout';
+    const baul=odd([r.blaun,r.bqiwam,r.brasub,r.braiha,r.bzabad,r.bmiqdar]).join(', ')||'Mutadil';
+    const baraz=odd([r.zqiwam,r.zlaun,r.zraiha]).join(', ')||'Mutadil';
+    return '<tr><td>'+esc(r.date)+'</td><td>'+esc(r.code)+'</td><td>'+pill(r.mizaj)+'</td><td>'+esc(r.sinn)+'</td>'
+      +'<td>'+esc(nabz)+'</td><td>'+esc(r.rate)+'</td><td>'+esc(baul)+'</td><td>'+esc(baraz)+'</td><td>'+esc(r.note)+'</td>'
+      +'<td class="act">'+rowEnd('unani',r.id)+'</td></tr>';}).join('');
+  empty('unani','No classical assessment recorded yet.');
+
+
   document.getElementById('b-case').innerHTML=state.case.map(r=>'<tr>'
     +'<td>'+esc(r.date)+'</td><td>'+esc(r.code)+'</td><td>'+esc(r.type)+'</td><td>'+esc(r.diag)+'</td><td>'+esc(r.session)+'</td>'
     +'<td>'+pill(r.out)+'</td><td>'+esc(r.next)+'</td><td>'+esc(r.branch)+'</td><td>'+esc(r.find)+'</td>'
@@ -813,7 +872,7 @@ function agenda(){
   document.getElementById('b-today').innerHTML=rows;
   document.getElementById('e-today').innerHTML=near.length?'':'<p class="empty">Nothing due in the next seven days. Dates you add anywhere in the app show up here.</p>';
   const since=new Date(Date.parse(t+'T00:00:00')-6*86400000).toISOString().slice(0,10);
-  const wk=[['--c2','standardisation',state.std],['--c3','animal',state.animal],['--c6','in vitro',state.vitro],['--c5','clinical',state.clinical],['--c7','literature',state.lit],['--c11','investigations',state.lab],['--c12','case entries',state.case],['--c10','field',state.survey],['--c13','batches',state.form]]
+  const wk=[['--c2','standardisation',state.std],['--c3','animal',state.animal],['--c6','in vitro',state.vitro],['--c5','clinical',state.clinical],['--c7','literature',state.lit],['--c11','investigations',state.lab],['--c11','nabz',state.unani],['--c12','case entries',state.case],['--c10','field',state.survey],['--c13','batches',state.form]]
     .map(([c,label,arr])=>[c,label,arr.filter(r=>r.date&&r.date>=since&&r.date<=t).length])
     .filter(x=>x[2]>0);
   document.getElementById('b-week').innerHTML=wk.length
@@ -842,6 +901,7 @@ function stats(){
     ['Papers incl.',state.lit.reduce((n,r)=>n+(Number(r.incl)||0),0),false],
     ['Coursework',acOpen.length,acOpen.some(r=>r.due&&r.due<today())],
     ['Investigations',state.lab.length,false],
+    ['Nabz records',state.unani.length,false],
     ['Case entries',state.case.length,false],
     ['Reviews',state.review.length,false],
     ['Field entries',state.survey.length,false],
@@ -888,6 +948,15 @@ document.getElementById('f-case').addEventListener('submit',e=>{e.preventDefault
 document.getElementById('f-form').addEventListener('submit',e=>{e.preventDefault();
   save('form',{id:nid(),name:val('fm-name'),dose:val('fm-dose'),batch:val('fm-batch'),src:val('fm-src'),ing:num('fm-ing'),size:val('fm-size'),yield:val('fm-yield'),qc:val('fm-qc'),store:val('fm-store'),date:val('fm-date')||today(),branch:val('fm-branch'),note:val('fm-note'),at:new Date().toISOString()});
   e.target.reset();document.getElementById('fm-name').focus();});
+
+document.getElementById('f-unani').addEventListener('submit',e=>{e.preventDefault();
+  save('unani',{id:nid(),code:val('un-code'),date:val('un-date')||today(),mizaj:val('un-mizaj'),sinn:val('un-sinn'),
+    tool:val('un-tool'),arz:val('un-arz'),umq:val('un-umq'),qiwam:val('un-qiwam'),harkat:val('un-harkat'),quwwat:val('un-quwwat'),
+    kaif:val('un-kaif'),imtila:val('un-imtila'),sukoon:val('un-sukoon'),istiwa:val('un-istiwa'),nazam:val('un-nazam'),wazn:val('un-wazn'),
+    rate:num('un-rate'),blaun:val('un-blaun'),bqiwam:val('un-bqiwam'),brasub:val('un-brasub'),braiha:val('un-braiha'),
+    bzabad:val('un-bzabad'),bmiqdar:val('un-bmiqdar'),zqiwam:val('un-zqiwam'),zlaun:val('un-zlaun'),zraiha:val('un-zraiha'),
+    note:val('un-note'),at:new Date().toISOString()});
+  e.target.reset();document.getElementById('un-code').focus();});
 document.getElementById('f-acad').addEventListener('submit',e=>{e.preventDefault();
   save('acad',{id:nid(),sub:val('ac-sub'),type:val('ac-type'),topic:val('ac-topic'),due:val('ac-due'),status:val('ac-stat'),hrs:num('ac-hrs'),marks:val('ac-marks'),fac:val('ac-fac'),note:val('ac-note'),at:new Date().toISOString()});
   e.target.reset();document.getElementById('ac-topic').focus();});
@@ -1048,7 +1117,8 @@ const COLDEF={
  survey:{name:'field-survey',cols:[['date','Date'],['topic','Study / topic'],['design','Design'],['site','Setting'],['samp','Sampling method'],['target','Sample size target'],['got','Collected'],['tool','Tool'],['eth','Ethics ref'],['status','Status'],['branch','Branch'],['note','Notes'],['at','Added']]},
  lab:{name:'lab-investigations',cols:[['date','Date'],['code','Subject / specimen code'],['group','Branch / panel'],['test','Test / parameter'],['value','Value'],['unit','Unit'],['ref','Reference range'],['flag','Interpretation'],['spec','Specimen'],['meth','Method'],['branch','Branch'],['note','Notes'],['at','Added']]},
  case:{name:'case-procedure-log',cols:[['date','Date'],['code','Case code'],['type','Type'],['diag','Diagnosis'],['session','Session'],['out','Outcome'],['next','Next review'],['find','Findings'],['at','Added']]} ,
- form:{name:'formulation-batches',cols:[['date','Date'],['name','Formulation'],['dose','Dosage form'],['batch','Batch number'],['src','Source text'],['ing','Ingredients'],['size','Batch size'],['yield','Yield'],['qc','Quality check'],['store','Storage'],['branch','Branch'],['note','Notes'],['at','Added']]}
+ form:{name:'formulation-batches',cols:[['date','Date'],['name','Formulation'],['dose','Dosage form'],['batch','Batch number'],['src','Source text'],['ing','Ingredients'],['size','Batch size'],['yield','Yield'],['qc','Quality check'],['store','Storage'],['branch','Branch'],['note','Notes'],['at','Added']]} ,
+ unani:{name:'classical-assessment',cols:[['date','Date'],['code','Subject code'],['mizaj','Mizaj'],['sinn','Sinn'],['tool','Nabz tool'],['arz','Nabz arz'],['umq','Nabz umq'],['qiwam','Qiwam-e-aala'],['harkat','Zaman-e-harkat'],['quwwat','Quwwat-e-nabz'],['kaif','Kaifiyat-e-massa'],['imtila','Imtila-e-shiryan'],['sukoon','Zaman-e-sukoon'],['istiwa','Istiwa wa ikhtilaf'],['nazam','Nazam'],['wazn','Wazn-e-nabz'],['rate','Rate per minute'],['blaun','Baul laun'],['bqiwam','Baul qiwam'],['brasub','Baul rasub'],['braiha','Baul raiha'],['bzabad','Baul zabad'],['bmiqdar','Baul miqdar'],['zqiwam','Baraz qiwam'],['zlaun','Baraz laun'],['zraiha','Baraz raiha'],['note','Remarks'],['at','Added']]}
 };
 function cell(v){
   if(v===true)return 'Yes';if(v===false)return 'No';
