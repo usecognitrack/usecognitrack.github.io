@@ -28,7 +28,8 @@
 --c4:light-dark(#6d28a8,#c088f5);
 --c5:light-dark(#1d4ed8,#7aa2ff);
 --c6:light-dark(#047857,#34d399);
---c7:light-dark(#9a3412,#fb923c)}
+--c7:light-dark(#9a3412,#fb923c);
+--c8:light-dark(#0f766e,#2dd4bf)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 body[data-tab=tasks]{--accent:var(--c1)}
 body[data-tab=std]{--accent:var(--c2)}
@@ -37,6 +38,7 @@ body[data-tab=thesis]{--accent:var(--c4)}
 body[data-tab=clinical]{--accent:var(--c5)}
 body[data-tab=vitro]{--accent:var(--c6)}
 body[data-tab=lit]{--accent:var(--c7)}
+body[data-tab=acad]{--accent:var(--c8)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,-apple-system,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto}
 .band{padding-block:clamp(18px,3vw,34px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
@@ -62,6 +64,7 @@ nav button[data-v=thesis][aria-current=true]{background:var(--c4);border-color:v
 nav button[data-v=clinical][aria-current=true]{background:var(--c5);border-color:var(--c5);color:#fff}
 nav button[data-v=vitro][aria-current=true]{background:var(--c6);border-color:var(--c6);color:#fff}
 nav button[data-v=lit][aria-current=true]{background:var(--c7);border-color:var(--c7);color:#fff}
+nav button[data-v=acad][aria-current=true]{background:var(--c8);border-color:var(--c8);color:#fff}
 section{display:none}section.on{display:block}
 form{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;margin-bottom:16px;box-shadow:0 1px 0 var(--line)}
 label{display:block;font-size:12.5px;font-weight:700;letter-spacing:.01em;color:var(--mut);margin-bottom:4px}
@@ -187,6 +190,7 @@ body.locked>*:not(#gate){display:none}
     <button data-v="clinical">Clinical research</button>
     <button data-v="vitro">In vitro</button>
     <button data-v="lit">Literature</button>
+    <button data-v="acad">Academics</button>
   </nav>
 </div>
 
@@ -195,7 +199,7 @@ body.locked>*:not(#gate){display:none}
   <h2>Daily tasks &amp; to-do</h2>
   <form id="f-tasks">
     <div class="wide"><label for="t-title">Task</label><input id="t-title" required placeholder="e.g. Weigh out extract for ash value"></div>
-    <div><label for="t-area">Area</label><select id="t-area"><option>Standardisation</option><option>Animal work</option><option>Writeup</option><option>Literature</option><option>Admin</option></select></div>
+    <div><label for="t-area">Area</label><select id="t-area"><option>Standardisation</option><option>Animal work</option><option>Clinical</option><option>In vitro</option><option>Literature</option><option>Writeup</option><option>Academics</option><option>Admin</option></select></div>
     <div><label for="t-pri">Priority</label><select id="t-pri"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
     <div><label for="t-due">Due</label><input id="t-due" type="date"></div>
     <div><label for="t-est">Est. hrs</label><input id="t-est" type="number" step="0.5" min="0" placeholder="2"></div>
@@ -291,6 +295,31 @@ body.locked>*:not(#gate){display:none}
 </section>
 
 
+
+<section id="v-acad">
+  <h2>Academics</h2>
+  <p class="sub">Subject-wise record of everything the course asks for &mdash; assignments, seminars, sessionals, presentations &mdash; with its deadline and what you scored.</p>
+  <form id="f-acad">
+    <div><label for="ac-sub">Subject / paper</label><input id="ac-sub" required placeholder="Paper II &ndash; Ilmul Advia"></div>
+    <div><label for="ac-type">Type</label><select id="ac-type">
+      <option>Assignment</option><option>Class presentation</option><option>Seminar</option><option>Paper presentation</option>
+      <option>Journal club</option><option>Sessional exam</option><option>Internal assessment</option><option>Practical exam</option>
+      <option>Viva</option><option>Practical / lab record</option><option>Case presentation</option><option>Conference abstract</option>
+      <option>Poster</option><option>Workshop / CME</option><option>Synopsis submission</option><option>Dissertation submission</option>
+      <option>Progress report</option><option>Study session</option><option>Other</option></select></div>
+    <div class="wide"><label for="ac-topic">Topic / title</label><input id="ac-topic" required placeholder="Pharmacognosy of Unani single drugs"></div>
+    <div><label for="ac-due">Due / scheduled on</label><input id="ac-due" type="date"></div>
+    <div><label for="ac-stat">Status</label><select id="ac-stat"><option>Not started</option><option>Preparing</option><option>Draft ready</option><option>Rehearsed</option><option>Submitted</option><option>Presented</option><option>Graded</option><option>Postponed</option></select></div>
+    <div><label for="ac-hrs">Hours spent</label><input id="ac-hrs" type="number" step="0.5" min="0" placeholder="3"></div>
+    <div><label for="ac-marks">Marks / grade</label><input id="ac-marks" placeholder="18 / 20"></div>
+    <div><label for="ac-fac">Faculty / guide</label><input id="ac-fac" placeholder="Dept. of Ilmul Advia"></div>
+    <div class="wide"><label for="ac-note">Next action / notes</label><input id="ac-note" placeholder="Slides 12-18 pending; add API references"></div>
+    <div><button class="add" type="submit">Add item</button></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Due</th><th>Subject</th><th>Type</th><th>Topic</th><th>Status</th><th>Hrs</th><th>Marks</th><th>Faculty</th><th>Notes</th><th></th></tr></thead><tbody id="b-acad"></tbody></table></div>
+  <div id="e-acad"></div>
+</section>
+
 <section id="v-lit">
   <h2>Literature search</h2>
   <p class="sub">Every search you run, with the exact string and what came out of it &mdash; so the methods chapter writes itself and no search has to be repeated.</p>
@@ -336,8 +365,8 @@ body.locked>*:not(#gate){display:none}
 
 <script>
 {
-const COLS=['tasks','std','animal','thesis','clinical','vitro','lit'];
-const state={tasks:[],std:[],animal:[],thesis:[],clinical:[],vitro:[],lit:[]};
+const COLS=['tasks','std','animal','thesis','clinical','vitro','lit','acad'];
+const state={tasks:[],std:[],animal:[],thesis:[],clinical:[],vitro:[],lit:[],acad:[]};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const val=id=>document.getElementById(id).value.trim();
@@ -409,6 +438,7 @@ function sortAll(){
   state.clinical.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   state.vitro.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   state.lit.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  state.acad.sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999')));
 }
 
 /* rendering */
@@ -465,6 +495,13 @@ function render(){
     +'<td class="act">'+rowEnd('lit',r.id)+'</td></tr>').join('');
   empty('lit','No searches logged yet.');
 
+  const acDone=r=>['Submitted','Presented','Graded'].includes(r.status);
+  document.getElementById('b-acad').innerHTML=state.acad.map(r=>'<tr class="'+(acDone(r)?'done':'')+'">'
+    +'<td>'+dueCell(r.due,acDone(r))+'</td><td>'+esc(r.sub)+'</td><td>'+esc(r.type)+'</td><td>'+esc(r.topic)+'</td>'
+    +'<td>'+pill(r.status)+'</td><td>'+esc(r.hrs)+'</td><td>'+esc(r.marks)+'</td><td>'+esc(r.fac)+'</td><td>'+esc(r.note)+'</td>'
+    +'<td class="act">'+rowEnd('acad',r.id)+'</td></tr>').join('');
+  empty('acad','Nothing from the course logged yet.');
+
   stats();
 }
 function empty(col,msg){
@@ -472,7 +509,8 @@ function empty(col,msg){
 }
 function stats(){
   const open=state.tasks.filter(r=>!r.done);
-  const od=open.filter(r=>r.due&&r.due<today()).length;
+  const acOpen=state.acad.filter(r=>!['Submitted','Presented','Graded'].includes(r.status));
+  const od=open.filter(r=>r.due&&r.due<today()).length+acOpen.filter(r=>r.due&&r.due<today()).length;
   const oos=state.std.filter(r=>r.status==='Out of spec'||r.status==='Repeat').length;
   const words=state.thesis.reduce((s,r)=>s+(Number(r.done)||0),0);
   const tgt=state.thesis.reduce((s,r)=>s+(Number(r.target)||0),0);
@@ -485,6 +523,7 @@ function stats(){
     ['Clinical records',state.clinical.length,false],
     ['In vitro readings',state.vitro.length,false],
     ['Papers included',state.lit.reduce((n,r)=>n+(Number(r.incl)||0),0),false],
+    ['Coursework pending',acOpen.length,acOpen.some(r=>r.due&&r.due<today())],
     ['Words written',tgt?words+' / '+tgt:words,false]
   ];
   document.getElementById('stats').innerHTML=cells.map(c=>'<div class="stat'+(c[2]?' hot':'')+'"><b>'+esc(c[1])+'</b><span>'+esc(c[0])+'</span></div>').join('');
@@ -509,6 +548,10 @@ document.getElementById('f-clinical').addEventListener('submit',e=>{e.preventDef
   save('clinical',{id:nid(),study:val('c-study'),reg:val('c-reg'),design:val('c-design'),site:val('c-site'),pid:val('c-pid'),group:val('c-group'),visit:val('c-visit'),out:val('c-out'),value:val('c-val'),date:val('c-date')||today(),status:val('c-stat'),ae:val('c-ae'),at:new Date().toISOString()});
   e.target.reset();document.getElementById('c-pid').focus();});
 
+
+document.getElementById('f-acad').addEventListener('submit',e=>{e.preventDefault();
+  save('acad',{id:nid(),sub:val('ac-sub'),type:val('ac-type'),topic:val('ac-topic'),due:val('ac-due'),status:val('ac-stat'),hrs:num('ac-hrs'),marks:val('ac-marks'),fac:val('ac-fac'),note:val('ac-note'),at:new Date().toISOString()});
+  e.target.reset();document.getElementById('ac-topic').focus();});
 document.getElementById('f-lit').addEventListener('submit',e=>{e.preventDefault();
   save('lit',{id:nid(),topic:val('lit-topic'),db:val('lit-db'),q:val('lit-q'),filt:val('lit-filt'),hits:num('lit-hits'),screen:num('lit-screen'),incl:num('lit-incl'),date:val('lit-date')||today(),status:val('lit-stat'),note:val('lit-note'),at:new Date().toISOString()});
   e.target.reset();document.getElementById('lit-topic').focus();});
@@ -532,7 +575,7 @@ document.getElementById('nav').addEventListener('click',e=>{
   for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id==='v-'+b.dataset.v);
   location.hash=b.dataset.v;
 });
-if(['tasks','std','animal','thesis','clinical','vitro','lit'].includes(location.hash.slice(1))){
+if(['tasks','std','animal','thesis','clinical','vitro','lit','acad'].includes(location.hash.slice(1))){
   const b=document.querySelector('#nav button[data-v="'+location.hash.slice(1)+'"]');if(b)b.click();
 }
 
@@ -610,7 +653,8 @@ const COLDEF={
  thesis:{name:'thesis-writeup',cols:[['doc','Document'],['sec','Chapter / section'],['status','Status'],['target','Target words'],['done','Written words'],['refs','Refs cited'],['due','Deadline'],['note','Next action'],['at','Added']]} ,
  clinical:{name:'clinical-research',cols:[['date','Date'],['study','Study / trial'],['reg','Registration no'],['design','Design'],['site','Site'],['pid','Participant code'],['group','Group / arm'],['visit','Visit'],['out','Outcome / parameter'],['value','Value'],['status','Status'],['ae','Adverse event / remarks'],['at','Added']]},
  vitro:{name:'in-vitro',cols:[['date','Date'],['assay','Assay'],['sample','Sample / extract'],['conc','Concentration'],['rep','Replicates'],['result','Result'],['ic50','IC50 / EC50'],['std','Standard / control'],['cond','Conditions'],['status','Status'],['note','Remarks'],['at','Added']]} ,
- lit:{name:'literature-search',cols:[['date','Date searched'],['topic','Topic / question'],['db','Database / source'],['q','Search string'],['filt','Filters'],['hits','Hits'],['screen','Screened'],['incl','Included'],['status','Status'],['note','Key papers / notes'],['at','Added']]}
+ lit:{name:'literature-search',cols:[['date','Date searched'],['topic','Topic / question'],['db','Database / source'],['q','Search string'],['filt','Filters'],['hits','Hits'],['screen','Screened'],['incl','Included'],['status','Status'],['note','Key papers / notes'],['at','Added']]} ,
+ acad:{name:'academics',cols:[['due','Due / scheduled'],['sub','Subject / paper'],['type','Type'],['topic','Topic / title'],['status','Status'],['hrs','Hours spent'],['marks','Marks / grade'],['fac','Faculty / guide'],['note','Next action / notes'],['at','Added']]}
 };
 function cell(v){
   if(v===true)return 'Yes';if(v===false)return 'No';
