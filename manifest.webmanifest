@@ -1,7 +1,7 @@
 {
-  "name": "Research Bench Tracker",
-  "short_name": "Bench Tracker",
-  "description": "Daily tasks, drug standardisation records, animal experiment logs and thesis writeup progress in one offline register.",
+  "name": "Benchmark — Research Register",
+  "short_name": "Benchmark",
+  "description": "Research register: daily tasks, drug standardisation records, animal experiment logs and thesis writeup progress in one offline register.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

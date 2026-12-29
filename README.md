@@ -1,4 +1,4 @@
-# Bench Tracker
+# Benchmark
 
 An offline, installable web app for lab work: daily tasks, drug standardisation records, animal experiment logs and thesis writeup progress.
 
