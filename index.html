@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Research bench tracker</title>
+<meta name="claude:search" content="A working tracker for a pharmacology or pharmacognosy research student. It holds four linked registers: daily tasks and to-do items, drug standardisation parameter records with batch and result fields, animal experiment logs with group, dose and observation, and a thesis or paper writeup tracker with chapter status and word counts. Entries are added inline in forms and saved, with counts and overdue flags across the top. Like a digital lab notebook or project board for a dissertation.">
+<meta name="theme-color" content="#ffe3dc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bench Tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:'Libre Franklin';font-style:normal;font-weight:100 900;font-display:swap;src:url(lf.woff2) format('woff2')}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe3dc,#1c1512);--card:light-dark(#fffaf8,#2a201c);--ink:light-dark(#1a1817,#f3e7e2);
+--mut:light-dark(#6b5f5a,#b6a69f);--teal:light-dark(#0d7680,#58c2cb);--claret:light-dark(#990f3d,#ff6a90);
+--line:light-dark(#e6c7bf,#43332d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(18px,3vw,34px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#install{background:var(--teal);color:#fff;border-color:var(--teal);display:none}
+#gate{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:max(5vw,18px)}
+#gate[hidden]{display:none}
+#gate .pane{width:100%;max-width:380px}
+#gate form{display:block;background:transparent;border:0;padding:0;margin:0}
+#gate h2{font-size:26px;font-weight:800;margin:0 0 6px;line-height:1.1}
+#gate p{color:var(--mut);font-size:14.5px;margin:0 0 16px}
+#gate label{margin-top:10px}
+#gate button{width:100%;margin-top:14px;font:800 16px/1 "Libre Franklin",sans-serif;background:var(--claret);color:#fff;border:0;padding:15px;min-height:48px;cursor:pointer}
+#gate .msg{margin-top:12px;font-size:14px;font-weight:600;color:var(--claret);min-height:20px}
+#gate .lock{width:44px;height:44px;border:3px solid var(--claret);border-radius:8px;position:relative;margin-bottom:16px}
+#gate .lock::before{content:"";position:absolute;left:50%;top:-16px;transform:translateX(-50%);width:22px;height:18px;border:3px solid var(--claret);border-bottom:0;border-radius:11px 11px 0 0}
+#gate .lock::after{content:"";position:absolute;left:50%;top:9px;transform:translateX(-50%);width:7px;height:13px;background:var(--claret);border-radius:4px}
+#gate small{display:block;color:var(--mut);font-size:12.5px;margin-top:14px;line-height:1.45}
+body.locked>*:not(#gate){display:none}
+#lockbtn{background:var(--card)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 6px}
+h2{font-weight:800;font-size:22px;margin:0 0 4px}
+p.sub{color:var(--mut);margin:0 0 14px;max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0 0}
+.stat{background:var(--card);border:1px solid var(--line);padding:10px 12px}
+.stat b{display:block;font-size:26px;font-weight:800;line-height:1.1}
+.stat span{font-size:13px;color:var(--mut)}
+.stat.hot b{color:var(--claret)}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:18px}
+nav button{font:600 15px/1 "Libre Franklin",sans-serif;background:transparent;color:var(--ink);border:1px solid var(--line);padding:12px 14px;min-height:44px;cursor:pointer}
+nav button[aria-current=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+section{display:none}section.on{display:block}
+form{background:var(--card);border:1px solid var(--line);padding:12px;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+input,select,textarea{font:16px/1.4 "Libre Franklin",sans-serif;width:100%;padding:9px;min-height:44px;background:light-dark(#fff,#1c1512);color:var(--ink);border:1px solid var(--line)}
+textarea{min-height:66px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal);outline-offset:1px}
+.wide{grid-column:1/-1}
+button.add{font:800 15px/1 "Libre Franklin",sans-serif;background:var(--claret);color:#fff;border:0;padding:13px 16px;min-height:44px;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{font-weight:800;font-size:13px;color:var(--mut)}
+tr.done td{opacity:.5;text-decoration:line-through}
+td.act{white-space:nowrap;text-align:right}
+td.act button{background:transparent;border:1px solid var(--line);color:var(--ink);min-height:36px;padding:6px 9px;cursor:pointer;font:600 13px "Libre Franklin",sans-serif}
+.pill{display:inline-block;padding:2px 7px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+.pill.p-High{background:var(--claret);color:#fff;border-color:var(--claret)}
+.pill.p-Done,.pill.p-Pass,.pill.p-Submitted{background:var(--teal);color:#fff;border-color:var(--teal)}
+.late{color:var(--claret);font-weight:800}
+.empty{background:var(--card);border:1px dashed var(--line);padding:22px;color:var(--mut)}
+.bar{height:12px;background:light-dark(#f0d8d1,#3a2b26);border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--teal)}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});</script>
+</head>
+<body class="locked">
+<div id="gate">
+  <div class="pane">
+    <div class="lock"></div>
+    <h2 id="g-title">Bench Tracker is locked</h2>
+    <p id="g-sub">Enter your passcode to open your records.</p>
+    <form id="g-form">
+      <label for="g-pass" id="g-l1">Passcode</label>
+      <input id="g-pass" type="password" autocomplete="current-password" inputmode="text" required>
+      <div id="g-second" hidden>
+        <label for="g-pass2">Repeat passcode</label>
+        <input id="g-pass2" type="password" autocomplete="new-password">
+      </div>
+      <button type="submit" id="g-go">Unlock</button>
+    </form>
+    <div class="msg" id="g-msg"></div>
+    <small id="g-note">Your entries are encrypted on this device with this passcode. Nobody — not Claude, not the host — can read them without it, and a forgotten passcode cannot be reset.</small>
+  </div>
+</div>
+<div class="band wrap">
+  <h1>Research bench tracker</h1>
+  <p class="sub">Daily work, drug standardisation parameters, animal experiments and thesis writeup — one register. <span id="sync">Works offline. Everything is stored on this device.</span></p>
+  <div class="stats" id="stats"></div>
+  <details class="tools">
+    <summary>Export, backup &amp; lock</summary>
+    <div class="tools-in">
+    <button id="csv" type="button">Export this tab as CSV</button>
+    <button id="csvall" type="button">Export all four as CSV</button>
+    <button id="backup" type="button">Backup everything (JSON)</button>
+    <button id="restore" type="button">Restore from backup</button>
+    <input id="restore-file" type="file" accept="application/json,.json" hidden>
+    <button id="lockbtn" type="button">Lock now</button>
+    <button id="install" type="button">Install app</button>
+    <span id="dl"></span>
+    </div>
+  </details>
+  <nav id="nav">
+    <button data-v="tasks" aria-current="true">Daily tasks</button>
+    <button data-v="std">Standardisation</button>
+    <button data-v="animal">Animal experiments</button>
+    <button data-v="thesis">Thesis &amp; papers</button>
+  </nav>
+</div>
+
+<div class="band wrap">
+<section id="v-tasks" class="on">
+  <h2>Daily tasks &amp; to-do</h2>
+  <form id="f-tasks">
+    <div class="wide"><label for="t-title">Task</label><input id="t-title" required placeholder="e.g. Weigh out extract for ash value"></div>
+    <div><label for="t-area">Area</label><select id="t-area"><option>Standardisation</option><option>Animal work</option><option>Writeup</option><option>Literature</option><option>Admin</option></select></div>
+    <div><label for="t-pri">Priority</label><select id="t-pri"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+    <div><label for="t-due">Due</label><input id="t-due" type="date"></div>
+    <div><label for="t-est">Est. hrs</label><input id="t-est" type="number" step="0.5" min="0" placeholder="2"></div>
+    <div><button class="add" type="submit">Add task</button></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Task</th><th>Area</th><th>Priority</th><th>Due</th><th>Hrs</th><th></th></tr></thead><tbody id="b-tasks"></tbody></table></div>
+  <div id="e-tasks"></div>
+</section>
+
+<section id="v-std">
+  <h2>Standardisation records</h2>
+  <p class="sub">Pharmacognostic and physicochemical parameters per batch — enter the observed value against the specification you are working to.</p>
+  <form id="f-std">
+    <div><label for="s-sample">Sample / drug</label><input id="s-sample" required placeholder="e.g. Nere seed powder"></div>
+    <div><label for="s-batch">Batch no.</label><input id="s-batch" placeholder="NRE-01"></div>
+    <div><label for="s-param">Parameter</label><select id="s-param">
+      <option>Moisture content / LOD</option><option>Total ash</option><option>Acid-insoluble ash</option><option>Water-soluble ash</option>
+      <option>Alcohol-soluble extractive</option><option>Water-soluble extractive</option><option>pH (1% &amp; 10%)</option>
+      <option>Foreign matter</option><option>Powder microscopy</option><option>Fluorescence analysis</option>
+      <option>Phytochemical screening</option><option>TLC / HPTLC</option><option>Heavy metals</option><option>Microbial load</option>
+      <option>Aflatoxin</option><option>Pesticide residue</option><option>Other</option></select></div>
+    <div><label for="s-val">Observed value</label><input id="s-val" placeholder="e.g. 6.42 % w/w"></div>
+    <div><label for="s-spec">Specification / limit</label><input id="s-spec" placeholder="NMT 8 % w/w"></div>
+    <div><label for="s-rep">Replicates</label><input id="s-rep" type="number" min="1" step="1" placeholder="3"></div>
+    <div><label for="s-date">Date</label><input id="s-date" type="date"></div>
+    <div><label for="s-stat">Status</label><select id="s-stat"><option>Planned</option><option>In progress</option><option>Pass</option><option>Out of spec</option><option>Repeat</option></select></div>
+    <div class="wide"><label for="s-note">Remarks / method reference</label><input id="s-note" placeholder="API Vol. I method, Soxhlet, 3 h"></div>
+    <div><button class="add" type="submit">Add record</button></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Sample</th><th>Batch</th><th>Parameter</th><th>Observed</th><th>Spec</th><th>n</th><th>Date</th><th>Status</th><th>Remarks</th><th></th></tr></thead><tbody id="b-std"></tbody></table></div>
+  <div id="e-std"></div>
+</section>
+
+<section id="v-animal">
+  <h2>Animal experimentation log</h2>
+  <p class="sub">Group-wise dosing and observations. Keep the IAEC/CPCSEA protocol number on every entry so the register matches your approval file.</p>
+  <form id="f-animal">
+    <div><label for="a-proto">IAEC protocol no.</label><input id="a-proto" placeholder="IAEC/2026/14"></div>
+    <div><label for="a-study">Study / model</label><input id="a-study" required placeholder="Carrageenan paw oedema"></div>
+    <div><label for="a-species">Species / strain</label><input id="a-species" placeholder="Wistar rat"></div>
+    <div><label for="a-group">Group</label><input id="a-group" placeholder="G3 – test 400 mg/kg"></div>
+    <div><label for="a-n">n per group</label><input id="a-n" type="number" min="1" step="1" placeholder="6"></div>
+    <div><label for="a-dose">Dose &amp; route</label><input id="a-dose" placeholder="400 mg/kg, p.o."></div>
+    <div><label for="a-date">Date</label><input id="a-date" type="date"></div>
+    <div><label for="a-stage">Stage</label><select id="a-stage"><option>Acclimatisation</option><option>Dosing</option><option>Observation</option><option>Sample collection</option><option>Sacrifice / histopath</option><option>Data analysed</option></select></div>
+    <div class="wide"><label for="a-obs">Observation / reading</label><textarea id="a-obs" placeholder="Paw volume at 0, 1, 2, 3 h; body weight; any mortality or adverse sign"></textarea></div>
+    <div><button class="add" type="submit">Add entry</button></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Study</th><th>Group</th><th>Species</th><th>n</th><th>Dose</th><th>Stage</th><th>Protocol</th><th>Observation</th><th></th></tr></thead><tbody id="b-animal"></tbody></table></div>
+  <div id="e-animal"></div>
+  <p class="note">Animal work only against a current institutional ethics approval; record mortality and adverse signs as they happen, not at the end.</p>
+</section>
+
+<section id="v-thesis">
+  <h2>Thesis &amp; paper writeup</h2>
+  <p class="sub">Chapter or section level progress, with target word count and submission deadline.</p>
+  <form id="f-thesis">
+    <div><label for="w-doc">Document</label><input id="w-doc" placeholder="Thesis" required></div>
+    <div class="wide"><label for="w-sec">Chapter / section</label><input id="w-sec" required placeholder="Chapter 3 – Materials and methods"></div>
+    <div><label for="w-stat">Status</label><select id="w-stat"><option>Outline</option><option>Drafting</option><option>Draft done</option><option>Guide review</option><option>Revision</option><option>Submitted</option></select></div>
+    <div><label for="w-target">Target words</label><input id="w-target" type="number" min="0" step="100" placeholder="4000"></div>
+    <div><label for="w-done">Written words</label><input id="w-done" type="number" min="0" step="100" placeholder="1200"></div>
+    <div><label for="w-refs">Refs cited</label><input id="w-refs" type="number" min="0" step="1" placeholder="18"></div>
+    <div><label for="w-due">Deadline</label><input id="w-due" type="date"></div>
+    <div class="wide"><label for="w-note">Next action</label><input id="w-note" placeholder="Add HPTLC method paragraph + recheck API citations"></div>
+    <div><button class="add" type="submit">Add section</button></div>
+  </form>
+  <div class="scroll"><table class="stack"><thead><tr><th>Document</th><th>Section</th><th>Status</th><th>Progress</th><th>Refs</th><th>Deadline</th><th>Next action</th><th></th></tr></thead><tbody id="b-thesis"></tbody></table></div>
+  <div id="e-thesis"></div>
+</section>
+</div>
+
+<script>
+{
+const COLS=['tasks','std','animal','thesis'];
+const state={tasks:[],std:[],animal:[],thesis:[]};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const val=id=>document.getElementById(id).value.trim();
+const num=id=>{const v=document.getElementById(id).value;return v===''?'':Number(v);};
+const nid=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* storage: db when available, else this browser */
+const LS='bench-tracker-v1';
+const VAULT='bench-tracker-vault-v1';
+const ITER=210000;
+let key=null,saving=null,dirty=false;
+const b64=b=>btoa(String.fromCharCode.apply(null,new Uint8Array(b)));
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function deriveKey(pass,salt){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:ITER,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+function vault(){try{return JSON.parse(localStorage.getItem(VAULT));}catch(e){return null;}}
+async function writeLocal(){
+  if(!key)return;
+  dirty=true;
+  if(saving)return;
+  saving=(async()=>{
+    while(dirty){
+      dirty=false;
+      try{
+        const v=vault();if(!v)break;
+        const iv=crypto.getRandomValues(new Uint8Array(12));
+        const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify(state)));
+        localStorage.setItem(VAULT,JSON.stringify({v:1,salt:v.salt,iter:v.iter||ITER,iv:b64(iv),ct:b64(ct)}));
+      }catch(e){}
+    }
+    saving=null;
+  })();
+}
+async function openVault(pass){
+  const v=vault();if(!v)return false;
+  const k=await deriveKey(pass,unb64(v.salt));
+  try{
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv)},k,unb64(v.ct));
+    const d=JSON.parse(new TextDecoder().decode(plain));
+    for(const c of COLS)state[c]=Array.isArray(d[c])?d[c]:[];
+    key=k;return true;
+  }catch(e){return false;}
+}
+async function createVault(pass){
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  key=await deriveKey(pass,salt);
+  localStorage.setItem(VAULT,JSON.stringify({v:1,salt:b64(salt),iter:ITER,iv:'',ct:''}));
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(JSON.stringify(state)));
+  localStorage.setItem(VAULT,JSON.stringify({v:1,salt:b64(salt),iter:ITER,iv:b64(iv),ct:b64(ct)}));
+}
+async function save(col,row){
+  state[col]=state[col].filter(r=>r.id!==row.id).concat([row]);
+  sortAll();render();
+  writeLocal();
+}
+async function remove(col,id){
+  state[col]=state[col].filter(r=>r.id!==id);
+  render();
+  writeLocal();
+}
+function sortAll(){
+  state.tasks.sort((a,b)=>(a.done?1:0)-(b.done?1:0)||String(a.due||'9999').localeCompare(String(b.due||'9999')));
+  state.std.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  state.animal.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+  state.thesis.sort((a,b)=>String(a.due||'9999').localeCompare(String(b.due||'9999')));
+}
+
+/* rendering */
+function pill(v){return '<span class="pill p-'+esc(String(v).replace(/[^A-Za-z]/g,''))+'">'+esc(v)+'</span>';}
+function dueCell(d,done){
+  if(!d)return '';
+  const late=!done&&d<today();
+  return '<span class="'+(late?'late':'')+'">'+esc(d)+(late?' · overdue':'')+'</span>';
+}
+function rowEnd(col,id,extra){return (extra||'')+'<button type="button" data-del="'+col+'|'+id+'">Delete</button>';}
+
+function render(){
+  const t=state.tasks.map(r=>'<tr class="'+(r.done?'done':'')+'">'
+    +'<td>'+esc(r.title)+'</td><td>'+esc(r.area)+'</td><td>'+pill(r.pri)+'</td><td>'+dueCell(r.due,r.done)+'</td><td>'+esc(r.est)+'</td>'
+    +'<td class="act">'+rowEnd('tasks',r.id,'<button type="button" data-done="'+r.id+'">'+(r.done?'Undo':'Done')+'</button> ')+'</td></tr>').join('');
+  document.getElementById('b-tasks').innerHTML=t;
+  empty('tasks','No tasks yet. Add today\u2019s first job above.');
+
+  document.getElementById('b-std').innerHTML=state.std.map(r=>'<tr>'
+    +'<td>'+esc(r.sample)+'</td><td>'+esc(r.batch)+'</td><td>'+esc(r.param)+'</td><td>'+esc(r.value)+'</td><td>'+esc(r.spec)+'</td>'
+    +'<td>'+esc(r.rep)+'</td><td>'+esc(r.date)+'</td><td>'+pill(r.status)+'</td><td>'+esc(r.note)+'</td>'
+    +'<td class="act">'+rowEnd('std',r.id)+'</td></tr>').join('');
+  empty('std','No standardisation records yet.');
+
+  document.getElementById('b-animal').innerHTML=state.animal.map(r=>'<tr>'
+    +'<td>'+esc(r.date)+'</td><td>'+esc(r.study)+'</td><td>'+esc(r.group)+'</td><td>'+esc(r.species)+'</td><td>'+esc(r.n)+'</td>'
+    +'<td>'+esc(r.dose)+'</td><td>'+pill(r.stage)+'</td><td>'+esc(r.proto)+'</td><td>'+esc(r.obs)+'</td>'
+    +'<td class="act">'+rowEnd('animal',r.id)+'</td></tr>').join('');
+  empty('animal','No animal experiment entries yet.');
+
+  document.getElementById('b-thesis').innerHTML=state.thesis.map(r=>{
+    const tgt=Number(r.target)||0,dn=Number(r.done)||0,pc=tgt?Math.min(100,Math.round(dn/tgt*100)):0;
+    return '<tr><td>'+esc(r.doc)+'</td><td>'+esc(r.sec)+'</td><td>'+pill(r.status)+'</td>'
+      +'<td>'+(tgt?'<div class="bar"><i style="width:'+pc+'%"></i></div>'+dn+' / '+tgt+' w ('+pc+'%)':esc(dn||''))+'</td>'
+      +'<td>'+esc(r.refs)+'</td><td>'+dueCell(r.due,r.status==='Submitted')+'</td><td>'+esc(r.note)+'</td>'
+      +'<td class="act">'+rowEnd('thesis',r.id)+'</td></tr>';}).join('');
+  empty('thesis','No chapters tracked yet.');
+
+  stats();
+}
+function empty(col,msg){
+  document.getElementById('e-'+col).innerHTML=state[col].length?'':'<p class="empty">'+esc(msg)+'</p>';
+}
+function stats(){
+  const open=state.tasks.filter(r=>!r.done);
+  const od=open.filter(r=>r.due&&r.due<today()).length;
+  const oos=state.std.filter(r=>r.status==='Out of spec'||r.status==='Repeat').length;
+  const words=state.thesis.reduce((s,r)=>s+(Number(r.done)||0),0);
+  const tgt=state.thesis.reduce((s,r)=>s+(Number(r.target)||0),0);
+  const cells=[
+    ['Open tasks',open.length,od>0],
+    ['Overdue',od,od>0],
+    ['Std. records',state.std.length,false],
+    ['Out of spec / repeat',oos,oos>0],
+    ['Animal entries',state.animal.length,false],
+    ['Words written',tgt?words+' / '+tgt:words,false]
+  ];
+  document.getElementById('stats').innerHTML=cells.map(c=>'<div class="stat'+(c[2]?' hot':'')+'"><b>'+esc(c[1])+'</b><span>'+esc(c[0])+'</span></div>').join('');
+}
+
+/* forms */
+document.getElementById('f-tasks').addEventListener('submit',e=>{e.preventDefault();
+  save('tasks',{id:nid(),title:val('t-title'),area:val('t-area'),pri:val('t-pri'),due:val('t-due'),est:num('t-est'),done:false,at:new Date().toISOString()});
+  e.target.reset();document.getElementById('t-title').focus();});
+document.getElementById('f-std').addEventListener('submit',e=>{e.preventDefault();
+  save('std',{id:nid(),sample:val('s-sample'),batch:val('s-batch'),param:val('s-param'),value:val('s-val'),spec:val('s-spec'),rep:num('s-rep'),date:val('s-date')||today(),status:val('s-stat'),note:val('s-note'),at:new Date().toISOString()});
+  e.target.reset();document.getElementById('s-sample').focus();});
+document.getElementById('f-animal').addEventListener('submit',e=>{e.preventDefault();
+  save('animal',{id:nid(),proto:val('a-proto'),study:val('a-study'),species:val('a-species'),group:val('a-group'),n:num('a-n'),dose:val('a-dose'),date:val('a-date')||today(),stage:val('a-stage'),obs:val('a-obs'),at:new Date().toISOString()});
+  e.target.reset();document.getElementById('a-study').focus();});
+document.getElementById('f-thesis').addEventListener('submit',e=>{e.preventDefault();
+  save('thesis',{id:nid(),doc:val('w-doc'),sec:val('w-sec'),status:val('w-stat'),target:num('w-target'),done:num('w-done'),refs:num('w-refs'),due:val('w-due'),note:val('w-note'),at:new Date().toISOString()});
+  e.target.reset();document.getElementById('w-sec').focus();});
+
+document.addEventListener('click',e=>{
+  const d=e.target.dataset.del;
+  if(d){const[col,id]=d.split('|');remove(col,id);return;}
+  const k=e.target.dataset.done;
+  if(k){const r=state.tasks.find(x=>x.id===k);if(r)save('tasks',Object.assign({},r,{done:!r.done}));}
+});
+let view='tasks';
+document.getElementById('nav').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-v]');if(!b)return;
+  view=b.dataset.v;
+  for(const x of document.querySelectorAll('#nav button'))x.setAttribute('aria-current',String(x===b));
+  for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id==='v-'+b.dataset.v);
+  location.hash=b.dataset.v;
+});
+if(['tasks','std','animal','thesis'].includes(location.hash.slice(1))){
+  const b=document.querySelector('#nav button[data-v="'+location.hash.slice(1)+'"]');if(b)b.click();
+}
+
+/* lock screen */
+const gate=document.getElementById('gate');
+const gMsg=document.getElementById('g-msg');
+const setup=!vault();
+if(setup){
+  document.getElementById('g-title').textContent='Set a passcode';
+  document.getElementById('g-sub').textContent='This locks the app and encrypts everything you enter on this device.';
+  document.getElementById('g-l1').textContent='New passcode (at least 6 characters)';
+  document.getElementById('g-pass').autocomplete='new-password';
+  document.getElementById('g-second').hidden=false;
+  document.getElementById('g-go').textContent='Set passcode and open';
+}
+let tries=0;
+document.getElementById('g-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const pw=document.getElementById('g-pass').value;
+  const go=document.getElementById('g-go');
+  go.disabled=true;
+  try{
+    if(setup){
+      if(pw.length<6){gMsg.textContent='Use at least 6 characters.';return;}
+      if(pw!==document.getElementById('g-pass2').value){gMsg.textContent='The two passcodes do not match.';return;}
+      gMsg.textContent='Setting up\u2026';
+      const old=(()=>{try{return JSON.parse(localStorage.getItem(LS));}catch(err){return null;}})();
+      if(old)for(const c of COLS)if(Array.isArray(old[c]))state[c]=old[c];
+      await createVault(pw);
+      try{localStorage.removeItem(LS);}catch(err){}
+    }else{
+      gMsg.textContent='Checking\u2026';
+      const ok=await openVault(pw);
+      if(!ok){
+        tries++;
+        gMsg.textContent=tries>=3?'Wrong passcode. There is no reset \u2014 a backup file is the only other way in.':'Wrong passcode.';
+        document.getElementById('g-pass').select();
+        await new Promise(r=>setTimeout(r,400*Math.min(tries,5)));
+        return;
+      }
+    }
+    gMsg.textContent='';
+    document.getElementById('g-pass').value='';
+    document.getElementById('g-pass2').value='';
+    document.body.classList.remove('locked');
+    gate.hidden=true;
+    sortAll();render();
+    idle();
+  }finally{go.disabled=false;}
+});
+function lock(){
+  key=null;
+  for(const c of COLS)state[c]=[];
+  render();
+  gate.hidden=false;
+  document.body.classList.add('locked');
+  document.getElementById('g-msg').textContent='Locked.';
+  document.getElementById('g-pass').value='';
+  location.reload();
+}
+let idleT=null;
+function idle(){
+  clearTimeout(idleT);
+  idleT=setTimeout(()=>{if(key)lock();},5*60*1000);
+}
+for(const ev of ['pointerdown','keydown','input'])addEventListener(ev,()=>{if(key)idle();},true);
+document.getElementById('g-pass').focus();
+
+
+/* export & backup */
+const COLDEF={
+ tasks:{name:'daily-tasks',cols:[['title','Task'],['area','Area'],['pri','Priority'],['due','Due date'],['est','Estimated hours'],['done','Done'],['at','Added']]},
+ std:{name:'standardisation',cols:[['date','Date'],['sample','Sample / drug'],['batch','Batch no'],['param','Parameter'],['value','Observed value'],['spec','Specification'],['rep','Replicates'],['status','Status'],['note','Remarks / method'],['at','Added']]},
+ animal:{name:'animal-experiments',cols:[['date','Date'],['proto','IAEC protocol no'],['study','Study / model'],['species','Species / strain'],['group','Group'],['n','n per group'],['dose','Dose & route'],['stage','Stage'],['obs','Observation'],['at','Added']]},
+ thesis:{name:'thesis-writeup',cols:[['doc','Document'],['sec','Chapter / section'],['status','Status'],['target','Target words'],['done','Written words'],['refs','Refs cited'],['due','Deadline'],['note','Next action'],['at','Added']]}
+};
+function cell(v){
+  if(v===true)return 'Yes';if(v===false)return 'No';
+  const s=v==null?'':String(v);
+  return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+function toCSV(col){
+  const def=COLDEF[col];
+  const head=def.cols.map(c=>cell(c[1])).join(',');
+  const rows=state[col].map(r=>def.cols.map(c=>cell(r[c[0]])).join(','));
+  return '\ufeff'+[head].concat(rows).join('\r\n')+'\r\n';
+}
+const msg=t=>{document.getElementById('dl').textContent=t;};
+async function offer(filename,data){
+  try{
+    const blob=data instanceof Blob?data:new Blob([data],{type:filename.endsWith('.csv')?'text/csv':'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+    msg('Saved: '+filename);
+  }catch(err){msg('Could not save that file.');}
+}
+document.getElementById('csv').addEventListener('click',()=>{
+  if(!state[view].length){msg('Nothing in this tab to export yet.');return;}
+  offer('bench-'+COLDEF[view].name+'-'+today()+'.csv',toCSV(view));
+});
+document.getElementById('csvall').addEventListener('click',async()=>{
+  const have=COLS.filter(c=>state[c].length);
+  if(!have.length){msg('Nothing to export yet.');return;}
+  for(const c of have){await offer('bench-'+COLDEF[c].name+'-'+today()+'.csv',toCSV(c));}
+  msg(have.length+' CSV file'+(have.length>1?'s':'')+' offered — one per tab.');
+});
+document.getElementById('backup').addEventListener('click',()=>{
+  const total=COLS.reduce((n,c)=>n+state[c].length,0);
+  if(!total){msg('Nothing saved yet to back up.');return;}
+  offer('bench-tracker-backup-'+today()+'.json',JSON.stringify({app:'bench-tracker',saved:new Date().toISOString(),data:state},null,2));
+});
+document.getElementById('restore').addEventListener('click',()=>document.getElementById('restore-file').click());
+document.getElementById('restore-file').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  const fr=new FileReader();
+  fr.onload=async()=>{
+    try{
+      const j=JSON.parse(String(fr.result));const d=(j&&j.data)||j||{};let n=0;
+      for(const col of COLS){
+        if(!Array.isArray(d[col]))continue;
+        const have=new Set(state[col].map(r=>r.id));
+        for(const r of d[col]){
+          if(!r||!r.id||have.has(r.id))continue;
+          state[col].push(r);n++;
+        }
+      }
+      writeLocal();
+      sortAll();render();
+      msg(n?n+' entr'+(n===1?'y':'ies')+' restored.':'Nothing new in that file — all of it is already here.');
+    }catch(err){msg('That file could not be read as a backup.');}
+    e.target.value='';
+  };
+  fr.readAsText(f);
+});
+
+document.getElementById('lockbtn').addEventListener('click',()=>lock());
+
+let deferred=null;
+const ib=document.getElementById('install');
+addEventListener('beforeinstallprompt',ev=>{ev.preventDefault();deferred=ev;ib.style.display='inline-block';});
+ib.addEventListener('click',async()=>{
+  if(!deferred)return;
+  ib.style.display='none';const d=deferred;deferred=null;
+  try{await d.prompt();await d.userChoice;}catch(e){}
+});
+addEventListener('appinstalled',()=>{ib.style.display='none';});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!matchMedia('(display-mode: standalone)').matches){
+  document.getElementById('sync').textContent='Works offline. To install: Share \u2192 Add to Home Screen.';
+}
+if('serviceWorker' in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});
+}
+</script>
+</body>
+</html>
