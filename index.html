@@ -31,6 +31,7 @@
 --c7:light-dark(#9a3412,#fb923c);
 --c8:light-dark(#0f766e,#2dd4bf)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-tab=today]{--accent:var(--c2)}
 body[data-tab=tasks]{--accent:var(--c1)}
 body[data-tab=std]{--accent:var(--c2)}
 body[data-tab=animal]{--accent:var(--c3)}
@@ -158,6 +159,8 @@ body.locked>*:not(#gate){display:none}
 .stat:nth-child(9){--t:var(--c8)}.stat:nth-child(10){--t:var(--c4)}
 .stat.hot{background:color-mix(in srgb,var(--t) 88%,#000 0%);box-shadow:none}
 .stat.hot b,.stat.hot span{color:#fff}
+nav button[data-v=today]{background:color-mix(in srgb,var(--c2) 11%,var(--card));border-color:color-mix(in srgb,var(--c2) 38%,transparent);color:var(--c2)}
+nav button[data-v=today][aria-current=true]{background:var(--c2);border-color:var(--c2);color:#fff}
 nav button[data-v=tasks]{background:color-mix(in srgb,var(--c1) 11%,var(--card));border-color:color-mix(in srgb,var(--c1) 38%,transparent);color:var(--c1)}
 nav button[data-v=std]{background:color-mix(in srgb,var(--c2) 11%,var(--card));border-color:color-mix(in srgb,var(--c2) 38%,transparent);color:var(--c2)}
 nav button[data-v=animal]{background:color-mix(in srgb,var(--c3) 11%,var(--card));border-color:color-mix(in srgb,var(--c3) 38%,transparent);color:var(--c3)}
@@ -181,11 +184,30 @@ nav button{display:inline-flex;align-items:center;gap:7px}
 nav .ic{width:18px;height:18px}
 .hero h1{display:flex;align-items:center;gap:12px}
 .hero h1 .ic{width:1em;height:1em;stroke-width:1.9}
+
+.calc{margin-top:4px}
+.calc>summary{list-style:none;cursor:pointer;font:700 12.5px/1 "Libre Franklin",sans-serif;color:var(--accent);padding:8px 0;min-height:32px;display:flex;align-items:center;gap:6px}
+.calc>summary::-webkit-details-marker{display:none}
+.calc>summary::after{content:"\25be"}
+.calc[open]>summary::after{content:"\25b4"}
+.calcbox{display:grid;gap:8px}
+.calcout{font:700 14px/1.4 "Libre Franklin",sans-serif;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:10px;padding:10px}
+.calcbox button{font:700 14px/1 "Libre Franklin",sans-serif;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px;min-height:44px;cursor:pointer}
+.agenda{display:grid;gap:10px}
+.ag{background:var(--card);border:1.5px solid var(--line);border-left:6px solid var(--t,var(--accent));border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:baseline}
+.ag b{font-size:15.5px;font-weight:700}
+.ag .meta{font-size:12.5px;color:var(--mut);grid-column:1/-1}
+.ag .when{font-size:12.5px;font-weight:800;color:var(--t,var(--accent));white-space:nowrap}
+.ag.od{background:color-mix(in srgb,var(--c1) 10%,var(--card))}
+.agh{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin:16px 0 6px}
+.week{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.wk{border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--t) 14%,var(--card));color:var(--t);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t) 32%,transparent)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});</script>
 </head>
 <body class="locked">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="g-today"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></g>
 <g id="g-tasks"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M9.2 2.4h5.6v2.6H9.2z"/><path d="M8.2 11.2l2 2 4-4.2"/><path d="M8.2 16.4h7.6"/></g>
 <g id="g-std"><path d="M10 3.2v5.6L5.2 18.6A1.7 1.7 0 0 0 6.7 21.2h10.6a1.7 1.7 0 0 0 1.5-2.6L14 8.8V3.2"/><path d="M8.8 3.2h6.4"/><path d="M7.4 15.4h9.2"/></g>
 <g id="g-animal"><circle cx="10.6" cy="13.4" r="5.6"/><circle cx="6.4" cy="8.4" r="2.7"/><path d="M16.2 13.4c3.1 0 4.6 1.7 4.6 3.8"/><circle cx="13" cy="12.2" r="1" fill="currentColor" stroke="none"/></g>
@@ -234,7 +256,8 @@ nav .ic{width:18px;height:18px}
     </div>
   </details>
   <nav id="nav">
-    <button data-v="tasks" aria-current="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-tasks"/></svg><span>Daily tasks</span></button>
+    <button data-v="today" aria-current="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-today"/></svg><span>Today</span></button>
+    <button data-v="tasks"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-tasks"/></svg><span>Daily tasks</span></button>
     <button data-v="std"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-std"/></svg><span>Standardisation</span></button>
     <button data-v="animal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-animal"/></svg><span>Animal experiments</span></button>
     <button data-v="thesis"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-thesis"/></svg><span>Thesis &amp; papers</span></button>
@@ -246,7 +269,17 @@ nav .ic{width:18px;height:18px}
 </div>
 
 <div class="band wrap">
-<section id="v-tasks" class="on">
+
+<section id="v-today" class="on">
+  <h2>Today &amp; this week</h2>
+  <p class="sub">Everything with a date on it, from every register, in one list &mdash; overdue first.</p>
+  <div id="b-today" class="agenda"></div>
+  <div id="e-today"></div>
+  <p class="agh">Logged in the last 7 days</p>
+  <div id="b-week" class="week"></div>
+</section>
+
+<section id="v-tasks">
   <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-tasks"/></svg><span>Daily tasks &amp; to-do</span></h2>
   <form id="f-tasks">
     <div class="wide"><label for="t-title">Task</label><input id="t-title" required placeholder="e.g. Weigh out extract for ash value"></div>
@@ -273,6 +306,7 @@ nav .ic{width:18px;height:18px}
       <option>Phytochemical screening</option><option>TLC / HPTLC</option><option>Heavy metals</option><option>Microbial load</option>
       <option>Aflatoxin</option><option>Pesticide residue</option><option>Other</option></select></div>
     <div><label for="s-val">Observed value</label><input id="s-val" placeholder="e.g. 6.42 % w/w"></div>
+    <div><details class="calc"><summary>Mean &plusmn; SD from replicates</summary><div class="calcbox"><input id="calc-s-in" placeholder="6.41, 6.38, 6.44" inputmode="decimal"><div class="calcout" id="calc-s-out">Paste or type the replicate readings.</div><button type="button" id="calc-s-use">Use mean &plusmn; SD</button></div></details></div>
     <div><label for="s-spec">Specification / limit</label><input id="s-spec" placeholder="NMT 8 % w/w"></div>
     <div><label for="s-rep">Replicates</label><input id="s-rep" type="number" min="1" step="1" placeholder="3"></div>
     <div><label for="s-date">Date</label><input id="s-date" type="date"></div>
@@ -401,6 +435,7 @@ nav .ic{width:18px;height:18px}
     <div><label for="iv-conc">Concentration</label><input id="iv-conc" placeholder="100 &#181;g/mL"></div>
     <div><label for="iv-rep">Replicates</label><input id="iv-rep" type="number" min="1" step="1" placeholder="3"></div>
     <div><label for="iv-result">Result</label><input id="iv-result" placeholder="62.4 % inhibition"></div>
+    <div><details class="calc"><summary>Mean &plusmn; SD from replicates</summary><div class="calcbox"><input id="calc-v-in" placeholder="6.41, 6.38, 6.44" inputmode="decimal"><div class="calcout" id="calc-v-out">Paste or type the replicate readings.</div><button type="button" id="calc-v-use">Use mean &plusmn; SD</button></div></details></div>
     <div><label for="iv-ic50">IC50 / EC50</label><input id="iv-ic50" placeholder="78.2 &#181;g/mL"></div>
     <div><label for="iv-std">Standard / control</label><input id="iv-std" placeholder="Ascorbic acid"></div>
     <div><label for="iv-cond">Conditions</label><input id="iv-cond" placeholder="517 nm, 30 min, dark"></div>
@@ -554,7 +589,38 @@ function render(){
   empty('acad','Nothing from the course logged yet.');
 
   stats();
+
+  agenda();
 }
+
+function days(a,b){return Math.round((Date.parse(b+'T00:00:00')-Date.parse(a+'T00:00:00'))/86400000);}
+function agenda(){
+  const t=today(),out=[];
+  const acDone=r=>['Submitted','Presented','Graded'].includes(r.status);
+  for(const r of state.tasks)if(!r.done&&r.due)out.push({due:r.due,what:r.title,meta:r.area+(r.est?' \u00b7 '+r.est+' h':''),from:'Daily tasks',tab:'tasks',c:'--c1'});
+  for(const r of state.acad)if(!acDone(r)&&r.due)out.push({due:r.due,what:r.topic||r.type,meta:r.sub+' \u00b7 '+r.type+(r.status?' \u00b7 '+r.status:''),from:'Academics',tab:'acad',c:'--c8'});
+  for(const r of state.thesis)if(r.status!=='Submitted'&&r.due)out.push({due:r.due,what:r.sec,meta:r.doc+' \u00b7 '+r.status,from:'Thesis',tab:'thesis',c:'--c4'});
+  for(const r of state.clinical)if(r.date>t)out.push({due:r.date,what:(r.visit||'Visit')+' \u2014 '+(r.pid||''),meta:r.study,from:'Clinical',tab:'clinical',c:'--c5'});
+  out.sort((a,b)=>a.due.localeCompare(b.due));
+  const near=out.filter(r=>days(t,r.due)<=7);
+  const rows=near.map(r=>{
+    const d=days(t,r.due);
+    const when=d<0?Math.abs(d)+(Math.abs(d)===1?' day late':' days late'):d===0?'Today':d===1?'Tomorrow':'in '+d+' days';
+    return '<div class="ag'+(d<0?' od':'')+'" style="--t:var('+r.c+')">'
+      +'<b>'+esc(r.what)+'</b><span class="when">'+esc(when)+'</span>'
+      +'<span class="meta">'+esc(r.from)+' \u00b7 '+esc(r.meta)+' \u00b7 '+esc(r.due)+'</span></div>';
+  }).join('');
+  document.getElementById('b-today').innerHTML=rows;
+  document.getElementById('e-today').innerHTML=near.length?'':'<p class="empty">Nothing due in the next seven days. Dates you add anywhere in the app show up here.</p>';
+  const since=new Date(Date.parse(t+'T00:00:00')-6*86400000).toISOString().slice(0,10);
+  const wk=[['--c2','standardisation',state.std],['--c3','animal',state.animal],['--c6','in vitro',state.vitro],['--c5','clinical',state.clinical],['--c7','literature',state.lit]]
+    .map(([c,label,arr])=>[c,label,arr.filter(r=>r.date&&r.date>=since&&r.date<=t).length])
+    .filter(x=>x[2]>0);
+  document.getElementById('b-week').innerHTML=wk.length
+    ? wk.map(([c,label,n])=>'<span class="wk" style="--t:var('+c+')">'+n+' '+esc(label)+'</span>').join('')
+    : '<span class="wk" style="--t:var(--mut)">Nothing logged yet this week</span>';
+}
+
 function empty(col,msg){
   document.getElementById('e-'+col).innerHTML=state[col].length?'':'<p class="empty">'+esc(msg)+'</p>';
 }
@@ -616,8 +682,37 @@ document.addEventListener('click',e=>{
   const k=e.target.dataset.done;
   if(k){const r=state.tasks.find(x=>x.id===k);if(r)save('tasks',Object.assign({},r,{done:!r.done}));}
 });
-let view='tasks';
-document.body.dataset.tab='tasks';
+let view='today';
+document.body.dataset.tab='today';
+
+function spread(str){
+  const v=String(str).split(/[^0-9.eE+-]+/).filter(x=>x!=='').map(Number).filter(n=>isFinite(n));
+  if(!v.length)return null;
+  const n=v.length,m=v.reduce((a,b)=>a+b,0)/n;
+  const sd=n>1?Math.sqrt(v.reduce((a,b)=>a+(b-m)*(b-m),0)/(n-1)):0;
+  const dp=Math.min(4,Math.max(2,...v.map(x=>(String(x).split('.')[1]||'').length)));
+  return {n:n,mean:m.toFixed(dp),sd:sd.toFixed(dp),rsd:m?(sd/m*100).toFixed(2):'0.00'};
+}
+function wireCalc(prefix,target,repField){
+  const inp=document.getElementById(prefix+'-in'),out=document.getElementById(prefix+'-out'),use=document.getElementById(prefix+'-use');
+  if(!inp)return;
+  const show=()=>{
+    const s=spread(inp.value);
+    out.textContent=s?('n = '+s.n+'  \u00b7  mean '+s.mean+'  \u00b7  SD '+s.sd+'  \u00b7  %RSD '+s.rsd):'Paste or type the replicate readings.';
+    use.disabled=!s;
+    return s;
+  };
+  inp.addEventListener('input',show);
+  use.addEventListener('click',()=>{
+    const s=spread(inp.value);if(!s)return;
+    document.getElementById(target).value=s.mean+' \u00b1 '+s.sd;
+    if(repField)document.getElementById(repField).value=s.n;
+  });
+  show();
+}
+wireCalc('calc-s','s-val','s-rep');
+wireCalc('calc-v','iv-result','iv-rep');
+
 document.getElementById('nav').addEventListener('click',e=>{
   const b=e.target.closest('button[data-v]');if(!b)return;
   view=b.dataset.v;
@@ -626,7 +721,7 @@ document.getElementById('nav').addEventListener('click',e=>{
   for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id==='v-'+b.dataset.v);
   location.hash=b.dataset.v;
 });
-if(['tasks','std','animal','thesis','clinical','vitro','lit','acad'].includes(location.hash.slice(1))){
+if(['today','tasks','std','animal','thesis','clinical','vitro','lit','acad'].includes(location.hash.slice(1))){
   const b=document.querySelector('#nav button[data-v="'+location.hash.slice(1)+'"]');if(b)b.click();
 }
 
