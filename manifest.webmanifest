@@ -1,6 +1,6 @@
 {
-  "name": "Assay — Research Register",
-  "short_name": "Assay",
+  "name": "Cognitrack — Research Register",
+  "short_name": "Cognitrack",
   "description": "Research register: daily tasks, drug standardisation records, animal experiment logs and thesis writeup progress in one offline register.",
   "start_url": ".",
   "scope": ".",
