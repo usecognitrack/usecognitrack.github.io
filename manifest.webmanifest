@@ -1,7 +1,7 @@
 {
-  "name": "Cognitrack — Research Register",
+  "name": "Cognitrack — Academic Productivity Platform",
   "short_name": "Cognitrack",
-  "description": "Research register: daily tasks, drug standardisation records, animal experiment logs and thesis writeup progress in one offline register.",
+  "description": "Task tracker and research register for postgraduate and doctoral scholars: deadlines, bench and clinical work, literature, reviews and coursework in one offline, encrypted app.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
@@ -9,14 +9,41 @@
   "background_color": "#ffe3dc",
   "theme_color": "#ffe3dc",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Daily tasks", "url": "index.html#tasks" },
-    { "name": "Standardisation", "url": "index.html#std" },
-    { "name": "Animal experiments", "url": "index.html#animal" },
-    { "name": "Thesis & papers", "url": "index.html#thesis" }
+    {
+      "name": "Daily tasks",
+      "url": "index.html#tasks"
+    },
+    {
+      "name": "Standardisation",
+      "url": "index.html#std"
+    },
+    {
+      "name": "Animal experiments",
+      "url": "index.html#animal"
+    },
+    {
+      "name": "Thesis & papers",
+      "url": "index.html#thesis"
+    }
   ]
 }

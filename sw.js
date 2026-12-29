@@ -1,5 +1,5 @@
 /* Offline cache for Research Bench Tracker */
-const CACHE = 'cognitrack-20261229-3';
+const CACHE = 'cognitrack-20261229-4';
 const ASSETS = [
   './',
   'index.html',

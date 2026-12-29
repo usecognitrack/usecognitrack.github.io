@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cognitrack research register</title>
-<meta name="claude:search" content="A working tracker for a pharmacology or pharmacognosy research student. It holds four linked registers: daily tasks and to-do items, drug standardisation parameter records with batch and result fields, animal experiment logs with group, dose and observation, and a thesis or paper writeup tracker with chapter status and word counts. Entries are added inline in forms and saved, with counts and overdue flags across the top. Like a digital lab notebook or project board for a dissertation.">
+<meta name="claude:search" content="An academic productivity platform for postgraduate and doctoral research scholars in the health sciences. It joins a daily task and to-do tracker to the registers a thesis actually needs: drug standardisation, animal and in vitro experiments, clinical research, case and procedure logs, formulation batches, lab investigations with classical Unani assessment, literature screening, systematic reviews and meta-analysis, field and survey work, and coursework such as assignments, seminars and sessional exams. Deadlines from every register gather in one Today view. Works offline, encrypted on the device, with CSV and JSON export.">
 <meta name="theme-color" content="#ffe3dc">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Cognitrack">
-<meta name="app-version" content="2026-12-29.3">
+<meta name="app-version" content="2026-12-29.4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -181,6 +181,14 @@ body.locked>*:not(#gate){display:none}
 .stat:nth-child(5){--t:var(--c3)}.stat:nth-child(6){--t:var(--c5)}
 .stat:nth-child(7){--t:var(--c6)}.stat:nth-child(8){--t:var(--c7)}
 .stat:nth-child(9){--t:var(--c8)}.stat:nth-child(10){--t:var(--c4)}
+.stat:nth-child(11){--t:var(--c11)}
+.stat:nth-child(12){--t:var(--c12)}
+.stat:nth-child(13){--t:var(--c13)}
+.stat:nth-child(14){--t:var(--c9)}
+.stat:nth-child(15){--t:var(--c10)}
+.stat:nth-child(16){--t:var(--c2)}
+.stat:nth-child(17){--t:var(--c5)}
+.stat:nth-child(18){--t:var(--c7)}
 .stat.hot{background:color-mix(in srgb,var(--t) 88%,#000 0%);box-shadow:none}
 .stat.hot b,.stat.hot span{color:#fff}
 nav button[data-v=today]{background:color-mix(in srgb,var(--c2) 11%,var(--card));border-color:color-mix(in srgb,var(--c2) 38%,transparent);color:var(--c2)}
@@ -209,6 +217,7 @@ nav .ic{width:18px;height:18px}
 .hero h1{display:flex;align-items:center;gap:12px}
 .hero h1 .ic{width:1em;height:1em;stroke-width:1.9}
 
+.tagline{margin:3px 0 0;font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.82}
 .upd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin:12px 0 0;padding:12px 14px;border-radius:14px;background:var(--c6);color:#fff;font-size:13.5px;font-weight:700}
 .upd[hidden]{display:none}
 .upd button{font:800 13.5px/1 "Libre Franklin",sans-serif;border:0;border-radius:10px;padding:11px 14px;min-height:42px;cursor:pointer;background:#fff;color:var(--c6)}
@@ -283,7 +292,8 @@ nav .ic{width:18px;height:18px}
 </div>
 <div class="hero"><div class="band wrap">
   <h1><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-vitro"/></svg><span>Cognitrack</span></h1>
-  <p class="sub">Lab bench, clinic, library and classroom — standardisation, animal and in vitro work, clinical records, literature and coursework in one register. <span id="sync">Works offline. Everything is stored on this device.</span></p>
+  <p class="tagline">Academic productivity platform for research scholars</p>
+  <p class="sub">Tasks and deadlines on one side, your research record on the other — bench work, clinic, literature and coursework in one place. <span id="sync">Works offline. Everything is stored on this device.</span></p>
   </div></div>
 <div class="band wrap">
   <div class="stats" id="stats"></div>
