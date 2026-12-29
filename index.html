@@ -102,7 +102,10 @@ details.tools[open]>summary::after{content:"\25b4"}
 .tools-in button[disabled]{opacity:.45;cursor:default}
 .tools-in span{font-size:13.5px;font-weight:600;color:inherit;opacity:.9}
 @media(max-width:600px){
- h1{font-size:30px}
+ h1{font-size:28px}
+ .stat b{font-size:19px}
+ .stat span{font-size:10.5px}
+ .stat{padding:7px 9px}
  p.sub{font-size:14px}
  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  .stat{padding:8px 9px;border-radius:12px}
@@ -123,7 +126,7 @@ details.tools[open]>summary::after{content:"\25b4"}
 body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 nav{top:0}
-#install{background:var(--c2);color:#fff;border-color:var(--c2)}
+#install{display:none;background:var(--c2);color:#fff;border-color:var(--c2)}
 #gate{position:fixed;inset:0;z-index:50;background:var(--c1);color:#fff;display:grid;place-items:center;padding:max(5vw,18px)}
 #gate[hidden]{display:none}
 #gate .pane{width:100%;max-width:380px}
@@ -141,10 +144,58 @@ nav{top:0}
 #gate .lock::after{content:"";position:absolute;left:50%;top:9px;transform:translateX(-50%);width:7px;height:14px;background:#fff;border-radius:4px}
 #gate small{display:block;color:rgba(255,255,255,.8);font-size:12.5px;margin-top:18px;line-height:1.5}
 body.locked>*:not(#gate){display:none}
+
+.hero{position:relative}
+.hero::before{content:"";position:absolute;inset-inline:0;top:0;height:7px;background:linear-gradient(90deg,var(--c1) 0 12.5%,var(--c2) 0 25%,var(--c3) 0 37.5%,var(--c4) 0 50%,var(--c5) 0 62.5%,var(--c6) 0 75%,var(--c7) 0 87.5%,var(--c8) 0 100%)}
+.stats{margin-top:0;margin-bottom:4px}
+.stat{border-radius:16px;border:0;padding:12px 14px;background:color-mix(in srgb,var(--t) 15%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t) 35%,transparent)}
+.stat b{color:var(--t)}
+.stat span{color:var(--mut);opacity:1}
+.stat:nth-child(1){--t:var(--c1)}.stat:nth-child(2){--t:var(--c1)}
+.stat:nth-child(3){--t:var(--c2)}.stat:nth-child(4){--t:var(--c2)}
+.stat:nth-child(5){--t:var(--c3)}.stat:nth-child(6){--t:var(--c5)}
+.stat:nth-child(7){--t:var(--c6)}.stat:nth-child(8){--t:var(--c7)}
+.stat:nth-child(9){--t:var(--c8)}.stat:nth-child(10){--t:var(--c4)}
+.stat.hot{background:color-mix(in srgb,var(--t) 88%,#000 0%);box-shadow:none}
+.stat.hot b,.stat.hot span{color:#fff}
+nav button[data-v=tasks]{background:color-mix(in srgb,var(--c1) 11%,var(--card));border-color:color-mix(in srgb,var(--c1) 38%,transparent);color:var(--c1)}
+nav button[data-v=std]{background:color-mix(in srgb,var(--c2) 11%,var(--card));border-color:color-mix(in srgb,var(--c2) 38%,transparent);color:var(--c2)}
+nav button[data-v=animal]{background:color-mix(in srgb,var(--c3) 11%,var(--card));border-color:color-mix(in srgb,var(--c3) 38%,transparent);color:var(--c3)}
+nav button[data-v=thesis]{background:color-mix(in srgb,var(--c4) 11%,var(--card));border-color:color-mix(in srgb,var(--c4) 38%,transparent);color:var(--c4)}
+nav button[data-v=clinical]{background:color-mix(in srgb,var(--c5) 11%,var(--card));border-color:color-mix(in srgb,var(--c5) 38%,transparent);color:var(--c5)}
+nav button[data-v=vitro]{background:color-mix(in srgb,var(--c6) 11%,var(--card));border-color:color-mix(in srgb,var(--c6) 38%,transparent);color:var(--c6)}
+nav button[data-v=lit]{background:color-mix(in srgb,var(--c7) 11%,var(--card));border-color:color-mix(in srgb,var(--c7) 38%,transparent);color:var(--c7)}
+nav button[data-v=acad]{background:color-mix(in srgb,var(--c8) 11%,var(--card));border-color:color-mix(in srgb,var(--c8) 38%,transparent);color:var(--c8)}
+details.tools>summary{background:var(--card);border:1.5px solid var(--line);color:var(--ink)}
+.tools-in span{color:var(--mut)}
+form{border-top:5px solid var(--accent)}
+.empty{border-color:color-mix(in srgb,var(--accent) 40%,transparent);color:var(--accent)}
+section>h2{font-size:26px}
+.hero p.sub{max-width:52ch}
+
+.ic{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+h2{display:flex;align-items:center;gap:10px}
+h2::before{display:none}
+h2 .ic{width:34px;height:34px;padding:6px;border-radius:11px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);stroke-width:1.8;box-sizing:content-box}
+nav button{display:inline-flex;align-items:center;gap:7px}
+nav .ic{width:18px;height:18px}
+.hero h1{display:flex;align-items:center;gap:12px}
+.hero h1 .ic{width:1em;height:1em;stroke-width:1.9}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});</script>
 </head>
 <body class="locked">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="g-tasks"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M9.2 2.4h5.6v2.6H9.2z"/><path d="M8.2 11.2l2 2 4-4.2"/><path d="M8.2 16.4h7.6"/></g>
+<g id="g-std"><path d="M10 3.2v5.6L5.2 18.6A1.7 1.7 0 0 0 6.7 21.2h10.6a1.7 1.7 0 0 0 1.5-2.6L14 8.8V3.2"/><path d="M8.8 3.2h6.4"/><path d="M7.4 15.4h9.2"/></g>
+<g id="g-animal"><circle cx="10.6" cy="13.4" r="5.6"/><circle cx="6.4" cy="8.4" r="2.7"/><path d="M16.2 13.4c3.1 0 4.6 1.7 4.6 3.8"/><circle cx="13" cy="12.2" r="1" fill="currentColor" stroke="none"/></g>
+<g id="g-thesis"><path d="M4.4 5.6A2.1 2.1 0 0 1 6.5 3.5h13v15.2h-13a2.1 2.1 0 0 0-2.1 2.1z"/><path d="M8.2 7.6h7.4M8.2 11.2h7.4"/></g>
+<g id="g-clinical"><path d="M6.2 3.2v4.9a4.6 4.6 0 0 0 9.2 0V3.2"/><path d="M4.6 3.2h3.2M13.8 3.2H17"/><path d="M10.8 12.7v2.1a4.1 4.1 0 0 0 8.2 0v-1.4"/><circle cx="19" cy="11" r="2.1"/></g>
+<g id="g-vitro"><rect x="3.4" y="5.4" width="17.2" height="13.2" rx="2.2"/><circle cx="8" cy="9.6" r="1.4"/><circle cx="12" cy="9.6" r="1.4"/><circle cx="16" cy="9.6" r="1.4"/><circle cx="8" cy="14.4" r="1.4"/><circle cx="12" cy="14.4" r="1.4"/><circle cx="16" cy="14.4" r="1.4"/></g>
+<g id="g-lit"><path d="M6 3.4h8.2l4 4v13.2H6z"/><path d="M14.2 3.4v4h4"/><circle cx="11" cy="13.2" r="3.1"/><path d="M13.3 15.5 16.2 18.4"/></g>
+<g id="g-acad"><path d="M2.4 9 12 4.4 21.6 9 12 13.6z"/><path d="M6.6 11.2v4.4c0 1.5 2.4 2.6 5.4 2.6s5.4-1.1 5.4-2.6v-4.4"/><path d="M20.4 9.6v4.6"/></g>
+</defs></svg>
+
 <div id="gate">
   <div class="pane">
     <div class="lock"></div>
@@ -164,14 +215,16 @@ body.locked>*:not(#gate){display:none}
   </div>
 </div>
 <div class="hero"><div class="band wrap">
-  <h1>Assay</h1>
-  <p class="sub">Research register — daily work, drug standardisation parameters, animal experiments and thesis writeup — one register. <span id="sync">Works offline. Everything is stored on this device.</span></p>
+  <h1><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-vitro"/></svg><span>Assay</span></h1>
+  <p class="sub">Lab bench, clinic, library and classroom — standardisation, animal and in vitro work, clinical records, literature and coursework in one register. <span id="sync">Works offline. Everything is stored on this device.</span></p>
+  </div></div>
+<div class="band wrap">
   <div class="stats" id="stats"></div>
   <details class="tools">
     <summary>Export, backup &amp; lock</summary>
     <div class="tools-in">
     <button id="csv" type="button">Export this tab as CSV</button>
-    <button id="csvall" type="button">Export all four as CSV</button>
+    <button id="csvall" type="button">Export all tabs as CSV</button>
     <button id="backup" type="button">Backup everything (JSON)</button>
     <button id="restore" type="button">Restore from backup</button>
     <input id="restore-file" type="file" accept="application/json,.json" hidden>
@@ -180,23 +233,21 @@ body.locked>*:not(#gate){display:none}
     <span id="dl"></span>
     </div>
   </details>
-  </div></div>
-<div class="band wrap">
   <nav id="nav">
-    <button data-v="tasks" aria-current="true">Daily tasks</button>
-    <button data-v="std">Standardisation</button>
-    <button data-v="animal">Animal experiments</button>
-    <button data-v="thesis">Thesis &amp; papers</button>
-    <button data-v="clinical">Clinical research</button>
-    <button data-v="vitro">In vitro</button>
-    <button data-v="lit">Literature</button>
-    <button data-v="acad">Academics</button>
+    <button data-v="tasks" aria-current="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-tasks"/></svg><span>Daily tasks</span></button>
+    <button data-v="std"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-std"/></svg><span>Standardisation</span></button>
+    <button data-v="animal"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-animal"/></svg><span>Animal experiments</span></button>
+    <button data-v="thesis"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-thesis"/></svg><span>Thesis &amp; papers</span></button>
+    <button data-v="clinical"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-clinical"/></svg><span>Clinical research</span></button>
+    <button data-v="vitro"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-vitro"/></svg><span>In vitro</span></button>
+    <button data-v="lit"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-lit"/></svg><span>Literature</span></button>
+    <button data-v="acad"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-acad"/></svg><span>Academics</span></button>
   </nav>
 </div>
 
 <div class="band wrap">
 <section id="v-tasks" class="on">
-  <h2>Daily tasks &amp; to-do</h2>
+  <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-tasks"/></svg><span>Daily tasks &amp; to-do</span></h2>
   <form id="f-tasks">
     <div class="wide"><label for="t-title">Task</label><input id="t-title" required placeholder="e.g. Weigh out extract for ash value"></div>
     <div><label for="t-area">Area</label><select id="t-area"><option>Standardisation</option><option>Animal work</option><option>Clinical</option><option>In vitro</option><option>Literature</option><option>Writeup</option><option>Academics</option><option>Admin</option></select></div>
@@ -210,7 +261,7 @@ body.locked>*:not(#gate){display:none}
 </section>
 
 <section id="v-std">
-  <h2>Standardisation records</h2>
+  <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-std"/></svg><span>Standardisation records</span></h2>
   <p class="sub">Pharmacognostic and physicochemical parameters per batch — enter the observed value against the specification you are working to.</p>
   <form id="f-std">
     <div><label for="s-sample">Sample / drug</label><input id="s-sample" required placeholder="e.g. Nere seed powder"></div>
@@ -234,7 +285,7 @@ body.locked>*:not(#gate){display:none}
 </section>
 
 <section id="v-animal">
-  <h2>Animal experimentation log</h2>
+  <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-animal"/></svg><span>Animal experimentation log</span></h2>
   <p class="sub">Group-wise dosing and observations. Keep the IAEC/CPCSEA protocol number on every entry so the register matches your approval file.</p>
   <form id="f-animal">
     <div><label for="a-proto">IAEC protocol no.</label><input id="a-proto" placeholder="IAEC/2026/14"></div>
@@ -254,7 +305,7 @@ body.locked>*:not(#gate){display:none}
 </section>
 
 <section id="v-thesis">
-  <h2>Thesis &amp; paper writeup</h2>
+  <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-thesis"/></svg><span>Thesis &amp; paper writeup</span></h2>
   <p class="sub">Chapter or section level progress, with target word count and submission deadline.</p>
   <form id="f-thesis">
     <div><label for="w-doc">Document</label><input id="w-doc" placeholder="Thesis" required></div>
@@ -272,7 +323,7 @@ body.locked>*:not(#gate){display:none}
 </section>
 
 <section id="v-clinical">
-  <h2>Clinical research</h2>
+  <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-clinical"/></svg><span>Clinical research</span></h2>
   <p class="sub">Visit-wise records against your registered protocol. Use a participant <b>code</b> only &mdash; never a name, phone number or hospital ID.</p>
   <form id="f-clinical">
     <div><label for="c-study">Study / trial</label><input id="c-study" required placeholder="Efficacy of X in knee osteoarthritis"></div>
@@ -297,7 +348,7 @@ body.locked>*:not(#gate){display:none}
 
 
 <section id="v-acad">
-  <h2>Academics</h2>
+  <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-acad"/></svg><span>Academics</span></h2>
   <p class="sub">Subject-wise record of everything the course asks for &mdash; assignments, seminars, sessionals, presentations &mdash; with its deadline and what you scored.</p>
   <form id="f-acad">
     <div><label for="ac-sub">Subject / paper</label><input id="ac-sub" required placeholder="Paper II &ndash; Ilmul Advia"></div>
@@ -321,7 +372,7 @@ body.locked>*:not(#gate){display:none}
 </section>
 
 <section id="v-lit">
-  <h2>Literature search</h2>
+  <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-lit"/></svg><span>Literature search</span></h2>
   <p class="sub">Every search you run, with the exact string and what came out of it &mdash; so the methods chapter writes itself and no search has to be repeated.</p>
   <form id="f-lit">
     <div class="wide"><label for="lit-topic">Topic / question</label><input id="lit-topic" required placeholder="Anti-inflammatory activity of Nere seed"></div>
@@ -342,7 +393,7 @@ body.locked>*:not(#gate){display:none}
 </section>
 
 <section id="v-vitro">
-  <h2>In vitro research</h2>
+  <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#g-vitro"/></svg><span>In vitro research</span></h2>
   <p class="sub">Assay-wise readings with concentration and replicates, so IC50 work and repeats stay traceable.</p>
   <form id="f-vitro">
     <div><label for="iv-assay">Assay</label><select id="iv-assay"><option>DPPH radical scavenging</option><option>ABTS</option><option>FRAP</option><option>Total phenolic content</option><option>Total flavonoid content</option><option>MTT cytotoxicity</option><option>Brine shrimp lethality</option><option>Alpha-amylase inhibition</option><option>Alpha-glucosidase inhibition</option><option>Protein denaturation (anti-inflammatory)</option><option>Antimicrobial: zone of inhibition</option><option>MIC / MBC</option><option>Enzyme inhibition (other)</option><option>Other</option></select></div>
@@ -518,13 +569,13 @@ function stats(){
     ['Open tasks',open.length,od>0],
     ['Overdue',od,od>0],
     ['Std. records',state.std.length,false],
-    ['Out of spec / repeat',oos,oos>0],
-    ['Animal entries',state.animal.length,false],
-    ['Clinical records',state.clinical.length,false],
-    ['In vitro readings',state.vitro.length,false],
-    ['Papers included',state.lit.reduce((n,r)=>n+(Number(r.incl)||0),0),false],
-    ['Coursework pending',acOpen.length,acOpen.some(r=>r.due&&r.due<today())],
-    ['Words written',tgt?words+' / '+tgt:words,false]
+    ['Out of spec',oos,oos>0],
+    ['Animal logs',state.animal.length,false],
+    ['Clinical',state.clinical.length,false],
+    ['In vitro',state.vitro.length,false],
+    ['Papers incl.',state.lit.reduce((n,r)=>n+(Number(r.incl)||0),0),false],
+    ['Coursework',acOpen.length,acOpen.some(r=>r.due&&r.due<today())],
+    ['Words',tgt?words+' / '+tgt:words,false]
   ];
   document.getElementById('stats').innerHTML=cells.map(c=>'<div class="stat'+(c[2]?' hot':'')+'"><b>'+esc(c[1])+'</b><span>'+esc(c[0])+'</span></div>').join('');
 }
