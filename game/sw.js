@@ -1,5 +1,5 @@
 /* Offline cache for Tiryaq */
-const CACHE = 'tiryaq-20270101-1';
+const CACHE = 'tiryaq-20270101-2';
 const ASSETS = ['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-512-maskable.png','icon-180.png','../lf.woff2'];
 
 self.addEventListener('install', e => {
