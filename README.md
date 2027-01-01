@@ -72,3 +72,6 @@ Installs and plays offline the same way.
 **[Qasbah Drive](https://usecognitrack.github.io/city/)** — a small top-down open world. Drive, get out and walk,
 dodge traffic and lose the police. A five-chapter story against three villains, or free roam courier runs.
 Four original heroes, each with its own origin and its own perk. Installs and plays offline too.
+
+**[Gully Cricket](https://usecognitrack.github.io/gully/)** — one street, two overs, three wickets. Swipe to play the
+shot, time it for four and six, break the window for a bonus, then set a target and chase it. Installs and plays offline.
