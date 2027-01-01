@@ -70,5 +70,5 @@ Safoof, Joshanda, Arq, Sharbat, Khamira, Majoon, Itrifal, Laooq, Roghan, Kushta,
 Installs and plays offline the same way.
 
 **[Qasbah Drive](https://usecognitrack.github.io/city/)** — a small top-down open world. Drive, get out and walk,
-run parcels against the clock, dodge traffic and lose the police. Four original heroes, each with its own perk.
-Installs and plays offline too.
+dodge traffic and lose the police. A five-chapter story against three villains, or free roam courier runs.
+Four original heroes, each with its own origin and its own perk. Installs and plays offline too.

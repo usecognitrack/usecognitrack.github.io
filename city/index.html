@@ -46,8 +46,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#11131a;
 .btn.sm{width:62px;height:62px;font-size:12px}
 .btn.go{background:rgba(46,196,166,.26);border-color:rgba(46,196,166,.5)}
 .btn.st{background:rgba(228,87,46,.24);border-color:rgba(228,87,46,.5)}
-#start,#bust{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,10,14,.9);pointer-events:auto;padding:22px;text-align:center}
-#bust{display:none}
+#start,#bust,#chapter,#win{position:absolute;inset:0;display:grid;place-items:center;background:rgba(8,10,14,.9);pointer-events:auto;padding:22px;text-align:center;overflow:auto}
+#bust,#chapter,#win{display:none}
+.comic{border-left:5px solid var(--gold);padding-left:16px;text-align:left}
+.chn{font-size:10.5px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.vil{font-size:13.5px;font-weight:800;margin:0 0 10px;line-height:1.45;color:#d8d3cb}
+.brief{font-size:13.5px;line-height:1.6;color:#d8d3cb;margin:0 0 18px}
+#win .brief{color:var(--gold);font-weight:900;font-size:17px}
+.comic .play{max-width:none}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.modes button{pointer-events:auto;background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:12px;
+  padding:11px 8px;color:var(--ink);font:900 13px/1.3 inherit}
+.modes button.on{border-color:var(--gold);background:rgba(255,209,102,.12)}
+.modes button small{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-top:3px}
+.origin{font-size:12px;line-height:1.55;color:#c9c3ba;font-style:italic;margin:0 0 12px;min-height:34px}
 .card{max-width:400px}
 h1{margin:0 0 4px;font-size:clamp(30px,10vw,46px);font-weight:900;letter-spacing:-.02em}
 h1 em{font-style:normal;color:var(--gold)}
@@ -88,18 +100,39 @@ ul b{color:var(--ink)}
 
   <div id="start"><div class="card">
     <h1>Qasbah <em>Drive</em></h1>
-    <div class="tag">open world &middot; courier runs</div>
+    <div class="tag">open world &middot; 5 chapters &middot; 3 villains</div>
     <ul>
       <li><b>Gaadi me baitho:</b> peeli gaadi ke paas jaa kar <b>ENTER</b> dabao (keyboard: <b>E</b>).</li>
       <li><b>Chalao:</b> GAS aur BRAKE, steering ke liye baayan joystick. Keyboard pe <b>W A S D</b> ya arrow keys.</li>
       <li><b>Kaam:</b> peele marker se parcel uthao, hare marker pe time se pahuchao &mdash; paisa milega.</li>
       <li><b>Police:</b> traffic thokoge to wanted badhega. Neeli gaadiyan peeche padengi &mdash; door bhaago, star khud utar jaayega.</li>
       <li>Paidal chalne ke liye gaadi me <b>EXIT</b> dabao.</li>
+      <li><b>Story:</b> paanch chapter &mdash; dhuen ka peecha, tanker ki takkar, teen logon ka rescue, vasooli vans, aur aakhir me <b>Andhera</b>.</li>
     </ul>
+    <div class="modes">
+      <button id="m-story" class="on">Story<small>5 chapters, 3 villains</small></button>
+      <button id="m-free">Free roam<small>courier runs, no end</small></button>
+    </div>
     <div class="pick" id="pick"></div>
     <div class="perk" id="perk"></div>
+    <p class="origin" id="origin"></p>
     <button class="play" id="play">Shuru karo</button>
     <p class="note">Sab kuch aapke phone me chalta hai &mdash; na koi account, na internet zaroori.</p>
+  </div></div>
+
+  <div id="chapter"><div class="card comic">
+    <div class="chn" id="ch-n">Chapter 1 of 5</div>
+    <h1 id="ch-t">Pehli raat</h1>
+    <p class="vil" id="ch-v"></p>
+    <p class="brief" id="ch-b"></p>
+    <button class="play" id="ch-go">Chalo</button>
+  </div></div>
+
+  <div id="win"><div class="card">
+    <h1 id="win-t">Jeet</h1>
+    <div class="tag" id="win-s"></div>
+    <p class="brief" id="win-c"></p>
+    <button class="play" id="win-b">Free roam me jao</button>
   </div></div>
 
   <div id="bust"><div class="card">
@@ -167,15 +200,48 @@ function freeRoadSpot(){
 const CAR_COLS=['#e4572e','#3aa0ff','#ffd166','#8ce99a','#c792ea','#ff8fab','#f1f3f5','#20c997'];
 const HEROES=[
  {id:'aandhi', name:'Aandhi',  tag:'the storm runner', col:'#2ec4a6', cape:'#11806c',
-  perk:'Paidal bahut tez bhaagta hai', walk:255, speed:1.0, heat:1.0},
+  perk:'Paidal bahut tez bhaagta hai', walk:255, speed:1.0, heat:1.0,
+  origin:'Qasbah ke maidan me ek daur ke beech aandhi aayi. Jo ladka giraa, woh uthi hawa ke saath utha.',
+  end:'Hawa theher gayi. Qasbah saans le raha hai.'},
  {id:'loha',   name:'Loha',    tag:'the iron fist',    col:'#9aa6b2', cape:'#4b5563',
-  perk:'Takkar se gaadi ruki nahi, police bhi dheeli', walk:150, speed:1.0, heat:0.5},
+  perk:'Takkar se gaadi rukti nahi, police bhi aadhi baar pakadti hai', walk:150, speed:1.0, heat:0.5,
+  origin:'Band pad chuki dhalai-bhatti ka aakhri mazdoor. Jo pighla tha woh loha nahi, woh khud tha.',
+  end:'Bhatti thandi, sheher garam. Loha phir kaam pe laut gaya.'},
  {id:'shola',  name:'Shola',   tag:'the burning wheel',col:'#e4572e', cape:'#8c2d12',
-  perk:'Gaadi tez aur jaldi pakadti hai', walk:150, speed:1.22, heat:1.0},
+  perk:'Gaadi 22% tez aur jaldi pakadti hai', walk:150, speed:1.22, heat:1.0,
+  origin:'Ek raat ka haadsa, ek jalti hui gaadi, aur ek driver jo aag se bahar aaya \u2014 bina jale.',
+  end:'Aakhri chingari bujhi. Ab sirf sadak ki garmi bachi hai.'},
  {id:'raat',   name:'Raat',    tag:'the night walker', col:'#8b5cf6', cape:'#4c1d95',
-  perk:'Raat me police jaldi peecha chhod deti hai', walk:170, speed:1.05, heat:0.75}
+  perk:'Police jaldi peecha chhod deti hai', walk:170, speed:1.05, heat:0.75,
+  origin:'Sheher ki sabse lambi raat me paida hua. Andhere ne use apna samjha \u2014 galti kar di.',
+  end:'Andhera apne hi ghar me haar gaya.'}
 ];
 let hero=HEROES[0];
+
+const VILLAINS={
+ dhuan:{name:'Kaala Dhuan', col:'#57606a', line:'Is sheher ki hawa ab meri hai.'},
+ shikanja:{name:'Shikanja', col:'#b45309', line:'Jo kamaoge, aadha mera.'},
+ andhera:{name:'Andhera',   col:'#0b0d12', line:'Batti bujhao. Main aa chuka hoon.'}
+};
+const CHAPTERS=[
+ {t:'Pehli raat', v:'dhuan', type:'goto', pay:200, limit:0,
+  brief:'Sheher ke ek kone se kaala dhuan uth raha hai. Gaadi pakdo aur wahan pahuncho.',
+  goal:'Dhuen tak pahuncho'},
+ {t:'Tanker', v:'dhuan', type:'chase', hits:2, limit:75, pay:400,
+  brief:'Dhuan ka tanker nikal bhaaga. Peecha karo aur do takkar maar kar roko.',
+  goal:'Tanker ko 2 takkar'},
+ {t:'Bachao', v:'dhuan', type:'rescue', n:3, limit:100, pay:550,
+  brief:'Teen log dhuen me phanse hain. Teeno ko uthao, phir hare marker (hospital) pe chhodo.',
+  goal:'3 log uthao'},
+ {t:'Shikanja ka jaal', v:'shikanja', type:'intercept', n:3, limit:105, pay:700,
+  brief:'Shikanja ki teen vasooli vans sheher me nikli hain. Teeno ko rok do.',
+  goal:'3 vans roko'},
+ {t:'Andhera', v:'andhera', type:'boss', hits:4, limit:130, pay:1500,
+  brief:'Aakhri gaadi, aakhri raat. Chaar takkar me rukegi \u2014 agar aap pehle na ruke.',
+  goal:'Andhera ko 4 takkar'}
+];
+let mode='free', story=null, special=[], hitCool=0;
+
 const player={x:0,y:0,a:0,r:9,inCar:null,walkV:0};
 let cars=[], cops=[], traffic=[];
 let cash=0, best=0, wanted=0, wantedT=0, time=0, dayT=0.22;
@@ -195,7 +261,153 @@ function resetWorld(){
   cars.push(first);
   for(let i=0;i<26;i++){const p=freeRoadSpot();cars.push(makeCar(p.x,p.y,CAR_COLS[i%CAR_COLS.length]));}
   for(let i=0;i<16;i++)spawnTraffic();
-  newMission();
+  special=[];hitCool=0;
+  if(mode==='story'){mission=null;storyBegin(0);}else{story=null;newMission();}
+}
+
+// ---------- story ----------
+function makeSpecial(role,col,near){
+  const ref=player.inCar||player;
+  let p=freeRoadSpot(),guard=0;
+  while(guard++<80){
+    const d=dist(p.x,p.y,ref.x,ref.y);
+    if(near?(d>240&&d<900):(d>420))break;
+    p=freeRoadSpot();
+  }
+  const c=makeCar(p.x,p.y,col,'villain');
+  c.role=role;c.v=0;
+  if(role==='van'){
+    c.axis=Math.random()<.5?'v':'h';c.dir=Math.random()<.5?1:-1;c.v=2.2;
+    c.a=c.axis==='v'?(c.dir>0?Math.PI/2:-Math.PI/2):(c.dir>0?0:Math.PI);
+    c.w=30;c.h=54;
+  }
+  if(role==='boss'){c.w=32;c.h=58;}
+  return c;
+}
+function storyBegin(i){
+  if(i>=CHAPTERS.length){storyWin();return;}
+  const ch=CHAPTERS[i], vil=VILLAINS[ch.v];
+  special=[];hitCool=0;
+  story={i:i,ch:ch,stage:'brief',left:ch.limit,hits:0,got:0,spots:[],drop:null};
+  if(ch.type==='goto')story.spots=[freeRoadSpot()];
+  if(ch.type==='chase')special.push(makeSpecial('flee',vil.col,true));
+  if(ch.type==='boss')special.push(makeSpecial('boss',vil.col,true));
+  if(ch.type==='rescue'){for(let k=0;k<ch.n;k++)story.spots.push(freeRoadSpot());story.drop=freeRoadSpot();}
+  if(ch.type==='intercept'){for(let k=0;k<ch.n;k++)special.push(makeSpecial('van',vil.col,false));}
+  document.getElementById('ch-n').textContent='Chapter '+(i+1)+' of '+CHAPTERS.length;
+  document.getElementById('ch-t').textContent=ch.t;
+  document.getElementById('ch-v').innerHTML='<b style="color:'+(ch.v==='andhera'?'#8b5cf6':'#e4572e')+'">'+vil.name+'</b> \u2014 \u201c'+vil.line+'\u201d';
+  document.getElementById('ch-b').textContent=ch.brief;
+  document.getElementById('chapter').style.display='grid';
+  state='brief';
+}
+function storyRun(){
+  document.getElementById('chapter').style.display='none';
+  if(story)story.stage='run';
+  state='play';
+  setStoryText();
+}
+function storyFail(why){
+  toast(why+'<br><span style="font-size:.5em;color:#9aa0a6">Chapter phir se</span>',1700);
+  storyBegin(story.i);
+}
+function storyClear(){
+  const ch=story.ch;
+  cash+=ch.pay;
+  if(cash>best){best=cash;try{localStorage.setItem('qasbah-best',String(best));}catch(e){}}
+  toast('Chapter poora \u2014 \u20b9'+ch.pay,1500);
+  special=[];
+  setTimeout(()=>{if(state==='play'||state==='brief')storyBegin(story.i+1);},900);
+  story.stage='done';
+}
+function storyWin(){
+  state='win';special=[];story=null;
+  document.getElementById('win-t').textContent=hero.name+' jeeta';
+  document.getElementById('win-s').textContent=hero.end;
+  document.getElementById('win-c').textContent='Kamaye: \u20b9'+cash;
+  document.getElementById('win').style.display='grid';
+}
+function setStoryText(){
+  if(!story)return;
+  const t=document.getElementById('m-t'), sEl=document.getElementById('m-s');
+  const ch=story.ch;
+  let head=ch.goal, sub=VILLAINS[ch.v].name;
+  if(ch.type==='chase'||ch.type==='boss')head=ch.goal.replace(/\d+/, String(ch.hits-story.hits));
+  if(ch.type==='rescue')head=story.got>=ch.n?'Hospital le jao':(ch.n-story.got)+' log bache';
+  if(ch.type==='intercept')head=special.length+' vans bachi';
+  if(ch.limit)sub=Math.ceil(story.left)+'s \u00b7 '+sub;
+  t.textContent=head;sEl.textContent=sub;
+  document.getElementById('mission').classList.toggle('hot',!!ch.limit&&story.left<12);
+}
+function ramCheck(c){
+  const ref=player.inCar;
+  if(!ref||hitCool>0)return false;
+  if(dist(ref.x,ref.y,c.x,c.y)<42&&Math.abs(ref.v)>2.2){
+    hitCool=0.9;ref.v*=0.45;c.v*=0.35;c.a+=rnd(-0.7,0.7);
+    return true;
+  }
+  return false;
+}
+function moveSpecial(c,dt){
+  if(c.role==='van'){
+    if(c.axis==='v')c.y+=c.dir*c.v*60*dt;else c.x+=c.dir*c.v*60*dt;
+    if(c.x<30||c.x>W-30||c.y<30||c.y>H-30){c.dir*=-1;c.a+=Math.PI;}
+    return;
+  }
+  const ref=player.inCar||player;
+  const away=Math.atan2(c.y-ref.y,c.x-ref.x);
+  const axis=Math.abs(Math.cos(away))>Math.abs(Math.sin(away))?(Math.cos(away)>0?0:Math.PI)
+            :(Math.sin(away)>0?Math.PI/2:-Math.PI/2);
+  let diff=((axis-c.a+Math.PI*3)%TAU)-Math.PI;
+  stepCar(c,dt,1,0,clamp(diff*1.9,-1,1));
+  if(c.role==='boss')c.v=Math.min(c.v,6.3);else c.v=Math.min(c.v,6.6);
+}
+function storyUpdate(dt){
+  if(!story||story.stage!=='run')return;
+  if(hitCool>0)hitCool-=dt;
+  const ch=story.ch, ref=player.inCar||player;
+  for(const c of special)moveSpecial(c,dt);
+  if(ch.limit){
+    story.left-=dt;
+    if(story.left<=0){storyFail('Waqt khatam');return;}
+  }
+  if(ch.type==='goto'){
+    if(dist(ref.x,ref.y,story.spots[0].x,story.spots[0].y)<50)storyClear();
+  }else if(ch.type==='chase'||ch.type==='boss'){
+    const c=special[0];
+    if(c&&ramCheck(c)){
+      story.hits++;
+      if(story.hits>=ch.hits)storyClear();
+      else toast('Takkar! '+(ch.hits-story.hits)+' baaki',900);
+    }
+  }else if(ch.type==='rescue'){
+    if(story.got<ch.n){
+      for(let k=story.spots.length-1;k>=0;k--){
+        if(dist(ref.x,ref.y,story.spots[k].x,story.spots[k].y)<50){
+          story.spots.splice(k,1);story.got++;
+          toast(story.got+'/'+ch.n+' bach gaye',900);
+        }
+      }
+    }else if(dist(ref.x,ref.y,story.drop.x,story.drop.y)<50)storyClear();
+  }else if(ch.type==='intercept'){
+    for(let k=special.length-1;k>=0;k--){
+      if(dist(ref.x,ref.y,special[k].x,special[k].y)<46){
+        special.splice(k,1);
+        if(!special.length)storyClear();else toast(special.length+' vans baaki',900);
+      }
+    }
+  }
+  setStoryText();
+}
+function storyTarget(){
+  if(!story||story.stage!=='run')return null;
+  const ch=story.ch;
+  if(ch.type==='goto')return {x:story.spots[0].x,y:story.spots[0].y,col:'#ffd166'};
+  if(ch.type==='rescue'){
+    if(story.got>=ch.n)return {x:story.drop.x,y:story.drop.y,col:'#2ec4a6'};
+    return story.spots.length?{x:story.spots[0].x,y:story.spots[0].y,col:'#ffd166'}:null;
+  }
+  return special.length?{x:special[0].x,y:special[0].y,col:'#e4572e'}:null;
 }
 function spawnTraffic(){
   const onV=Math.random()<.5;
@@ -382,6 +594,7 @@ function update(dt){
   }else if(cops.length){cops=[];}
 
   // mission
+  if(mode==='story')storyUpdate(dt);
   if(mission){
     const ref=player.inCar||player;
     if(mission.stage==='pickup'){
@@ -547,13 +760,38 @@ function render(){
     if(mission.stage==='pickup')marker(mission.from.x,mission.from.y,'#ffd166','PICK');
     else marker(mission.to.x,mission.to.y,'#2ec4a6','DROP');
   }
+  if(story&&story.stage==='run'){
+    const ch=story.ch;
+    if(ch.type==='goto')marker(story.spots[0].x,story.spots[0].y,'#ffd166','GO');
+    if(ch.type==='rescue'){
+      for(const sp of story.spots)marker(sp.x,sp.y,'#ffd166','SAVE');
+      if(story.got>=ch.n)marker(story.drop.x,story.drop.y,'#2ec4a6','HOSP');
+    }
+  }
 
   for(const c of traffic)if(c.x>x0-60&&c.x<x1+60&&c.y>y0-60&&c.y<y1+60)drawCar(c);
   for(const c of cars)if(c!==player.inCar&&c.x>x0-60&&c.x<x1+60&&c.y>y0-60&&c.y<y1+60)drawCar(c);
   for(const c of cops)drawCar(c);
+  for(const c of special)drawCar(c);
   if(player.inCar)drawCar(player.inCar);else drawPerson(player.x,player.y,player.a);
 
   ctx.restore();
+
+  // pointer to the current objective
+  const tg=storyTarget()||(mission?{x:(mission.stage==='pickup'?mission.from:mission.to).x,
+                                    y:(mission.stage==='pickup'?mission.from:mission.to).y,
+                                    col:mission.stage==='pickup'?'#ffd166':'#2ec4a6'}:null);
+  if(tg){
+    const rf=player.inCar||player;
+    const dx=tg.x-rf.x, dy=tg.y-rf.y;
+    if(Math.hypot(dx,dy)>230){
+      const ang=Math.atan2(dy,dx), R=Math.min(VW,VH)*0.33;
+      ctx.save();ctx.translate(VW/2+Math.cos(ang)*R,VH/2+Math.sin(ang)*R);ctx.rotate(ang);
+      ctx.fillStyle=tg.col;ctx.globalAlpha=.92;
+      ctx.beginPath();ctx.moveTo(15,0);ctx.lineTo(-11,9);ctx.lineTo(-11,-9);ctx.closePath();ctx.fill();
+      ctx.restore();
+    }
+  }
 
   // night
   const d=nightTint();
@@ -584,6 +822,10 @@ function render(){
   }
   mctx.fillStyle='#3aa0ff';
   for(const c of cops){mctx.beginPath();mctx.arc(c.x*k,c.y*k,2.5,0,TAU);mctx.fill();}
+  mctx.fillStyle='#e4572e';
+  for(const c of special){mctx.beginPath();mctx.arc(c.x*k,c.y*k,3,0,TAU);mctx.fill();}
+  const stg=storyTarget();
+  if(stg){mctx.fillStyle=stg.col;mctx.beginPath();mctx.arc(stg.x*k,stg.y*k,4,0,TAU);mctx.fill();}
   const r2=player.inCar||player;
   mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(r2.x*k,r2.y*k,3.2,0,TAU);mctx.fill();
 }
@@ -607,30 +849,50 @@ HEROES.forEach(h=>{
     [...pickEl.children].forEach(c=>c.classList.remove('on'));
     b.classList.add('on');
     document.getElementById('perk').innerHTML='<b>'+h.name+'</b> \u2014 '+h.tag+'. '+h.perk+'.';
+    document.getElementById('origin').textContent='\u201c'+h.origin+'\u201d';
   });
   pickEl.appendChild(b);
 });
 pickEl.children[0].click();
 
+const mStory=document.getElementById('m-story'), mFree=document.getElementById('m-free');
+mode='story';
+mStory.addEventListener('click',()=>{mode='story';mStory.classList.add('on');mFree.classList.remove('on');});
+mFree.addEventListener('click',()=>{mode='free';mFree.classList.add('on');mStory.classList.remove('on');});
+
 document.getElementById('play').addEventListener('click',()=>{
   document.getElementById('start').style.display='none';
-  resetWorld();state='play';
-  toast('Peeli gaadi dhoondo',1400);
+  resetWorld();
+  if(mode!=='story'){state='play';toast('Peeli gaadi dhoondo',1400);}
 });
 document.getElementById('bust-b').addEventListener('click',()=>{
   document.getElementById('bust').style.display='none';
   player.inCar=null;const s=freeRoadSpot();player.x=s.x;player.y=s.y;
   document.getElementById('b-act').textContent='ENTER';
-  newMission();state='play';
+  if(mode==='story'&&story)storyBegin(story.i);else{newMission();state='play';}
+});
+document.getElementById('ch-go').addEventListener('click',storyRun);
+document.getElementById('win-b').addEventListener('click',()=>{
+  document.getElementById('win').style.display='none';
+  mode='free';newMission();state='play';
+  toast('Free roam \u2014 ab jitna chaho kamao',1500);
 });
 
 // hooks for testing
 window.__g={
   start:()=>document.getElementById('play').click(),
   hero:()=>hero.id,
+  mode:(m)=>{mode=m;},
+  story:()=>story&&{i:story.i,type:story.ch.type,stage:story.stage,hits:story.hits,got:story.got,
+                    left:Math.round(story.left),special:special.length},
+  go:()=>document.getElementById('ch-go').click(),
+  target:()=>storyTarget(),
+  toTarget:()=>{const t=storyTarget();if(t)window.__g.tp(t.x,t.y);return !!t;},
+  ram:()=>{const c=special[0];if(!c||!player.inCar)return false;
+           player.inCar.x=c.x-24;player.inCar.y=c.y;player.inCar.v=5;hitCool=0;return true;},
   pick:(i)=>pickEl.children[i].click(),
   state:()=>({cash:cash,wanted:wanted,inCar:!!player.inCar,stage:mission&&mission.stage,
-              x:player.x,y:player.y,cops:cops.length,mode:state}),
+              x:player.x,y:player.y,cops:cops.length,mode:state,play:mode}),
   tp:(x,y)=>{player.x=x;player.y=y;if(player.inCar){player.inCar.x=x;player.inCar.y=y;}},
   toMarker:()=>{const m=mission.stage==='pickup'?mission.from:mission.to;window.__g.tp(m.x,m.y);},
   enter:toggleCar,
