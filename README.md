@@ -68,3 +68,7 @@ offline use, `manifest.webmanifest`, the icons, and a self-hosted font. Publishe
 **[Tiryaq](https://usecognitrack.github.io/game/)** — a 2048 puzzle where the tiles are Unani dosage forms:
 Safoof, Joshanda, Arq, Sharbat, Khamira, Majoon, Itrifal, Laooq, Roghan, Kushta, and finally Tiryaq.
 Installs and plays offline the same way.
+
+**[Qasbah Drive](https://usecognitrack.github.io/city/)** — a small top-down open world. Drive, get out and walk,
+run parcels against the clock, dodge traffic and lose the police. Four original heroes, each with its own perk.
+Installs and plays offline too.
