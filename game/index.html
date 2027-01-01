@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Tiryaq 2048</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#b4441f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tiryaq">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="A 2048 puzzle game with Unani dosage forms. Swipe to merge tiles: Safoof becomes Joshanda, then Arq, Sharbat, Khamira, Majoon, Itrifal and finally Tiryaq. Keeps a best score, has undo and a new game button, works by swipe on a phone and arrow keys on a keyboard.">
+<style>
+@font-face{font-family:"Libre Franklin";src:url("../lf.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f6efe6,#14110f);
+  --board:light-dark(#e3d5c2,#2a2320);
+  --cell:light-dark(#efe5d6,#221c19);
+  --ink:light-dark(#2b211a,#f4ece2);
+  --mut:light-dark(#8a7a68,#a2948a);
+  --card:light-dark(#fffdfa,#1d1916);
+  --line:light-dark(#dfcfb8,#3a312c);
+  --accent:light-dark(#b4441f,#ff9c6b);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:"Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;
+  display:flex;flex-direction:column;align-items:center;
+  padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));
+  overscroll-behavior:none;touch-action:manipulation;
+}
+header{width:100%;max-width:440px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:clamp(26px,8vw,36px);font-weight:900;letter-spacing:-.02em;line-height:1}
+h1 small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-top:5px}
+.scores{display:flex;gap:8px}
+.sc{background:var(--board);border-radius:12px;padding:8px 12px;text-align:center;min-width:74px}
+.sc span{display:block;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.sc b{font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}
+.bar{width:100%;max-width:440px;display:flex;gap:8px;margin:12px 0 10px}
+button{font:800 14px/1 inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);
+  border-radius:12px;padding:12px 14px;min-height:44px;cursor:pointer;flex:1}
+button:active{transform:scale(.97)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+.wrap{position:relative;width:100%;max-width:440px;aspect-ratio:1;background:var(--board);border-radius:16px;padding:var(--gap);--gap:10px;touch-action:none}
+.grid,.tiles{position:absolute;inset:var(--gap);display:grid;grid-template:repeat(4,1fr)/repeat(4,1fr);gap:var(--gap)}
+.grid div{background:var(--cell);border-radius:11px}
+.tiles{pointer-events:none}
+.t{
+  position:absolute;display:grid;place-items:center;border-radius:11px;
+  font-weight:900;text-align:center;line-height:1.05;padding:3px;
+  transition:transform .11s ease-out;will-change:transform;
+}
+.t i{font-style:normal;display:block;font-size:var(--fs)}
+.t u{display:block;text-decoration:none;font-size:10px;font-weight:800;opacity:.7;letter-spacing:.04em;margin-top:2px}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes merge{0%{transform:scale(1)}45%{transform:scale(1.16)}100%{transform:scale(1)}}
+.t.new{animation:pop .16s ease-out}
+.t.mg{animation:merge .16s ease-out}
+.over{position:absolute;inset:0;display:none;place-items:center;border-radius:16px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(2px);z-index:5;text-align:center;padding:20px}
+.over.on{display:grid}
+.over h2{margin:0 0 6px;font-size:28px;font-weight:900}
+.over p{margin:0 0 16px;color:var(--mut);font-size:14px;max-width:26ch}
+.over button{flex:none;padding:13px 22px}
+.hint{max-width:440px;color:var(--mut);font-size:12.5px;text-align:center;margin:12px 0 0;line-height:1.5}
+.ladder{max-width:440px;display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:10px}
+.ladder span{font-size:10.5px;font-weight:800;padding:4px 8px;border-radius:999px;background:var(--board);color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--bg);font-size:13px;font-weight:800;padding:10px 16px;border-radius:999px;
+  opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Tiryaq<small>2048, Unani edition</small></h1>
+  <div class="scores">
+    <div class="sc"><span>Score</span><b id="score">0</b></div>
+    <div class="sc"><span>Best</span><b id="best">0</b></div>
+  </div>
+</header>
+
+<div class="bar">
+  <button id="undo" disabled>Undo</button>
+  <button id="again" class="pri">New game</button>
+</div>
+
+<div class="wrap" id="wrap">
+  <div class="grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="over" id="over">
+    <div>
+      <h2 id="over-t">Qarabadeen khatam</h2>
+      <p id="over-p">No move left. The shelf is full.</p>
+      <button class="pri" id="over-b">Play again</button>
+    </div>
+  </div>
+</div>
+
+<div class="ladder" id="ladder"></div>
+<p class="hint">Swipe to move &mdash; arrow keys or WASD on a keyboard. Two of the same form combine into the next one. Reach <b>Tiryaq</b> to win, then keep going for the score.</p>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const FORMS=[
+ {v:2,   n:'Safoof',   s:'powder',     bg:'#f2e3cd', fg:'#6b4a28'},
+ {v:4,   n:'Joshanda', s:'decoction',  bg:'#edd3ad', fg:'#6b4a28'},
+ {v:8,   n:'Arq',      s:'distillate', bg:'#8fc8c2', fg:'#10302e'},
+ {v:16,  n:'Sharbat',  s:'syrup',      bg:'#f0a35e', fg:'#40210a'},
+ {v:32,  n:'Khamira',  s:'paste',      bg:'#e0724a', fg:'#fff6f1'},
+ {v:64,  n:'Majoon',   s:'confection', bg:'#bf3f33', fg:'#fff1ee'},
+ {v:128, n:'Itrifal',  s:'myrobalan',  bg:'#8d3c74', fg:'#fdeef8'},
+ {v:256, n:'Laooq',    s:'linctus',    bg:'#5a3f94', fg:'#f0ebff'},
+ {v:512, n:'Roghan',   s:'oil',        bg:'#2f6fb5', fg:'#eef5ff'},
+ {v:1024,n:'Kushta',   s:'calx',       bg:'#1f7a63', fg:'#e9fff8'},
+ {v:2048,n:'Tiryaq',   s:'the antidote',bg:'#111111',fg:'#ffd978'},
+ {v:4096,n:'Iksir',    s:'elixir',     bg:'#3a2a1c', fg:'#ffd978'},
+ {v:8192,n:'Ab-e-Hayat',s:'beyond',    bg:'#000000', fg:'#8ff0d0'}
+];
+const byVal=v=>FORMS.find(f=>f.v===v)||FORMS[FORMS.length-1];
+const KEY='tiryaq-best';
+const N=4;
+
+let grid,score,best,prev,won,dead,uid=0;
+const $=id=>document.getElementById(id);
+const tilesEl=$('tiles'), wrap=$('wrap');
+
+try{best=Number(localStorage.getItem(KEY))||0;}catch(e){best=0;}
+
+FORMS.slice(0,8).forEach((f,i)=>{
+  const s=document.createElement('span');
+  s.textContent=(i?'\u2192 ':'')+f.n;
+  $('ladder').appendChild(s);
+});
+
+function blank(){return Array.from({length:N},()=>Array(N).fill(null));}
+
+function spawn(g){
+  const free=[];
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!g[r][c])free.push([r,c]);
+  if(!free.length)return false;
+  const [r,c]=free[Math.floor(Math.random()*free.length)];
+  g[r][c]={v:Math.random()<0.9?2:4,id:++uid,born:true};
+  return true;
+}
+
+function start(){
+  grid=blank();score=0;won=false;dead=false;prev=null;
+  spawn(grid);spawn(grid);
+  $('over').classList.remove('on');
+  $('undo').disabled=true;
+  draw();
+}
+
+function cellBox(){
+  const gap=parseFloat(getComputedStyle(wrap).getPropertyValue('--gap'));
+  const inner=wrap.clientWidth-gap*2;
+  const size=(inner-gap*(N-1))/N;
+  return {gap,size};
+}
+
+function draw(){
+  const {gap,size}=cellBox();
+  const fs=Math.max(11,Math.min(20,size*0.21));
+  tilesEl.innerHTML='';
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    const t=grid[r][c];if(!t)continue;
+    const f=byVal(t.v);
+    const el=document.createElement('div');
+    el.className='t'+(t.born?' new':'')+(t.merged?' mg':'');
+    el.style.width=el.style.height=size+'px';
+    el.style.transform='translate('+(c*(size+gap))+'px,'+(r*(size+gap))+'px)';
+    el.style.background=f.bg;el.style.color=f.fg;
+    el.style.setProperty('--fs',(f.n.length>8?fs*0.82:fs)+'px');
+    el.innerHTML='<div><i>'+f.n+'</i><u>'+t.v+'</u></div>';
+    tilesEl.appendChild(el);
+    t.born=false;t.merged=false;
+  }
+  $('score').textContent=score;
+  $('best').textContent=best;
+}
+
+function rowsFor(dir,g){
+  // returns arrays of [r,c] in the order tiles should be pulled towards the wall
+  const out=[];
+  for(let i=0;i<N;i++){
+    const line=[];
+    for(let j=0;j<N;j++){
+      if(dir==='left')line.push([i,j]);
+      else if(dir==='right')line.push([i,N-1-j]);
+      else if(dir==='up')line.push([j,i]);
+      else line.push([N-1-j,i]);
+    }
+    out.push(line);
+  }
+  return out;
+}
+
+function move(dir){
+  if(dead)return false;
+  const before=JSON.stringify(grid.map(r=>r.map(t=>t&&t.v)));
+  const snapshot={grid:grid.map(r=>r.map(t=>t&&{v:t.v,id:t.id})),score:score};
+  let gained=0;
+
+  for(const line of rowsFor(dir,grid)){
+    const vals=[];
+    for(const [r,c] of line){const t=grid[r][c];if(t)vals.push(t);}
+    const merged=[];
+    for(let k=0;k<vals.length;k++){
+      if(k+1<vals.length&&vals[k].v===vals[k+1].v){
+        const v=vals[k].v*2;
+        merged.push({v:v,id:vals[k].id,merged:true});
+        gained+=v;
+        if(v===2048)won=true;
+        k++;
+      }else merged.push(vals[k]);
+    }
+    line.forEach(([r,c],idx)=>{grid[r][c]=merged[idx]||null;});
+  }
+
+  const after=JSON.stringify(grid.map(r=>r.map(t=>t&&t.v)));
+  if(before===after){
+    if(!canMove()){dead=true;finish('Qarabadeen khatam','No move left. Best this round: '+score+'.',false);}
+    return false;
+  }
+
+  score+=gained;
+  if(score>best){best=score;try{localStorage.setItem(KEY,String(best));}catch(e){}}
+  prev=snapshot;$('undo').disabled=false;
+  spawn(grid);
+  draw();
+
+  if(won){won=false;finish('Tiryaq!','You compounded the great antidote. Keep going \u2014 Iksir is next.',true);}
+  else if(!canMove()){dead=true;finish('Qarabadeen khatam','No move left. Best this round: '+score+'.',false);}
+  return true;
+}
+
+function canMove(){
+  for(let r=0;r<N;r++)for(let c=0;c<N;c++){
+    if(!grid[r][c])return true;
+    const v=grid[r][c].v;
+    if(c+1<N&&grid[r][c+1]&&grid[r][c+1].v===v)return true;
+    if(r+1<N&&grid[r+1][c]&&grid[r+1][c].v===v)return true;
+  }
+  return false;
+}
+
+function finish(title,text,keep){
+  $('over-t').textContent=title;
+  $('over-p').textContent=text;
+  $('over-b').textContent=keep?'Keep playing':'Play again';
+  $('over').classList.add('on');
+  $('over-b').dataset.keep=keep?'1':'';
+}
+
+function toast(msg){
+  const el=$('toast');el.textContent=msg;el.classList.add('on');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1400);
+}
+
+$('over-b').addEventListener('click',()=>{
+  if($('over-b').dataset.keep){$('over').classList.remove('on');}
+  else start();
+});
+$('again').addEventListener('click',start);
+$('undo').addEventListener('click',()=>{
+  if(!prev)return;
+  grid=prev.grid.map(r=>r.map(t=>t&&{v:t.v,id:t.id}));
+  score=prev.score;prev=null;dead=false;
+  $('undo').disabled=true;$('over').classList.remove('on');
+  draw();toast('One move back');
+});
+
+const KEYS={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',
+  a:'left',d:'right',w:'up',s:'down',A:'left',D:'right',W:'up',S:'down'};
+addEventListener('keydown',e=>{
+  const dir=KEYS[e.key];if(!dir)return;
+  e.preventDefault();move(dir);
+},{passive:false});
+
+let sx=0,sy=0,touching=false;
+wrap.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1)return;
+  touching=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;
+},{passive:true});
+wrap.addEventListener('touchmove',e=>{if(touching)e.preventDefault();},{passive:false});
+wrap.addEventListener('touchend',e=>{
+  if(!touching)return;touching=false;
+  const t=e.changedTouches[0];
+  const dx=t.clientX-sx, dy=t.clientY-sy;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+  move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));
+});
+// mouse drag, for a laptop without a keyboard
+let mdown=false;
+wrap.addEventListener('mousedown',e=>{mdown=true;sx=e.clientX;sy=e.clientY;});
+addEventListener('mouseup',e=>{
+  if(!mdown)return;mdown=false;
+  const dx=e.clientX-sx,dy=e.clientY-sy;
+  if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+  move(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));
+});
+
+addEventListener('resize',()=>draw());
+window.__game={move:d=>move(d),state:()=>({grid:grid.map(r=>r.map(t=>t&&t.v)),score:score,dead:dead}),
+  set:(rows)=>{grid=rows.map(r=>r.map(v=>v?{v:v,id:++uid}:null));dead=false;draw();}};
+start();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>

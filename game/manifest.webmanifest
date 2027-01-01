@@ -1,0 +1,17 @@
+{
+  "name": "Tiryaq — 2048, Unani edition",
+  "short_name": "Tiryaq",
+  "description": "Swipe to combine Unani dosage forms: Safoof, Joshanda, Arq, Sharbat, Khamira, Majoon, Itrifal — all the way to Tiryaq.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6efe6",
+  "theme_color": "#b4441f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

@@ -62,3 +62,9 @@ When a new version is released the app notices and offers an **Update now** bar.
 
 A single-page app with no build step and no dependencies: `index.html`, a service worker (`sw.js`) for
 offline use, `manifest.webmanifest`, the icons, and a self-hosted font. Published with GitHub Pages.
+
+## Also here
+
+**[Tiryaq](https://usecognitrack.github.io/game/)** — a 2048 puzzle where the tiles are Unani dosage forms:
+Safoof, Joshanda, Arq, Sharbat, Khamira, Majoon, Itrifal, Laooq, Roghan, Kushta, and finally Tiryaq.
+Installs and plays offline the same way.
