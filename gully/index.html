@@ -24,7 +24,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0f12;touch-action:n
 .score b{font-size:30px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
 .score i{font-style:normal;font-size:15px;font-weight:800;color:var(--mut)}
 .score div{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin-top:4px}
-.tgt{position:absolute;top:max(10px,env(safe-area-inset-top));right:12px;text-align:right;text-shadow:0 2px 8px #000}
+.tgt{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 44px);right:12px;text-align:right;text-shadow:0 2px 8px #000}
 .tgt b{font-size:19px;font-weight:900;color:var(--gold);display:block;line-height:1.15}
 .tgt span{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
 #balls{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 62px);left:12px;display:flex;gap:4px}
@@ -40,6 +40,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0f12;touch-action:n
 body.replaying .score,body.replaying .tgt,body.replaying #balls,
 body.replaying #hint,body.replaying #comm,body.replaying #josh{opacity:0 !important}
 .score,.tgt,#balls,#hint{transition:opacity .25s}
+.snd{position:absolute;right:10px;top:max(10px,env(safe-area-inset-top));display:flex;gap:6px;pointer-events:auto}
+.snd button{width:36px;height:36px;border-radius:11px;font-size:15px;background:rgba(255,255,255,.10);
+  border:1.5px solid rgba(255,255,255,.14);color:var(--ink);display:grid;place-items:center;line-height:1}
+.snd button.off{opacity:.38;text-decoration:line-through}
+body.replaying .snd{opacity:0}
+.snd{transition:opacity .25s}
 #comm{position:absolute;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 86px);text-align:center;
   font-size:12.5px;font-weight:800;color:var(--mut);opacity:0;transition:.2s;text-shadow:0 2px 8px #000;padding:0 16px}
 #comm.on{opacity:1}
@@ -79,6 +85,10 @@ button.ghost{background:rgba(255,255,255,.08);color:var(--ink);margin-top:9px}
   <div class="tgt"><b id="need">&nbsp;</b><span id="needl">&nbsp;</span></div>
   <div id="balls"></div>
   <div id="call"></div>
+  <div class="snd">
+    <button id="b-mute" title="Awaaz">&#128266;</button>
+    <button id="b-voice" title="Commentary">&#127908;</button>
+  </div>
   <div id="josh"></div>
   <div id="comm"></div>
   <div id="hint">Swipe karke shot khelo</div>
@@ -94,6 +104,7 @@ button.ghost{background:rgba(255,255,255,.08);color:var(--ink);margin-top:9px}
       <li><b>Gend pehchano:</b> tez, yorker, bouncer, slower aur spin &mdash; har ek alag timing maangti hai. Upar likha aa jaata hai.</li>
       <li>Lagataar chauke-chhakke = <b>Josh</b> &mdash; har boundary pe extra runs.</li>
       <li>Kabhi no ball hoga &mdash; agli gend <b>free hit</b>, us pe out nahi ho sakte.</li>
+      <li><b>Awaaz:</b> bheed ka shor, taaliyan, seetiyan aur bolti hui commentary. Upar daayein ke do button se band bhi kar sakte ho.</li>
       <li>Gali me <b>kutta, murga aur chidiyan</b> ghoomte rehte hain. Ball lag gayi to bhaagenge &mdash; pankh udd jaayenge.</li>
       <li><b>Fielder ko lag gayi</b> to ball chhitak jaati hai &mdash; 2 overthrow run muft.</li>
       <li>3 wicket gaye ya overs khatam &mdash; khel khatam, phir wagon wheel dikhega.</li>
@@ -137,7 +148,7 @@ addEventListener('resize',resize);resize();
 let AC=null;
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}return AC;}
 function noise(dur,f0,f1,gain,type){
-  const c=ac();if(!c)return;
+  const c=ac();if(!c||muted)return;
   const n=Math.floor(c.sampleRate*dur), buf=c.createBuffer(1,n,c.sampleRate), d=buf.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
   const src=c.createBufferSource();src.buffer=buf;
@@ -149,13 +160,116 @@ function noise(dur,f0,f1,gain,type){
   src.connect(flt);flt.connect(g);g.connect(c.destination);src.start();
 }
 function tone(f,dur,gain,type){
-  const c=ac();if(!c)return;
+  const c=ac();if(!c||muted)return;
   const o=c.createOscillator(),g=c.createGain();
   o.type=type||'triangle';o.frequency.setValueAtTime(f,c.currentTime);
   g.gain.setValueAtTime(gain,c.currentTime);
   g.gain.exponentialRampToValueAtTime(0.0008,c.currentTime+dur);
   o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+dur);
 }
+// ---------- crowd: a looping murmur plus claps, cheers and groans ----------
+const crowd={on:false,src:null,gain:null,filt:null,lfo:null};
+function crowdStart(){
+  const c=ac();if(!c||crowd.on||muted)return;
+  const n=Math.floor(c.sampleRate*3), buf=c.createBuffer(1,n,c.sampleRate), d=buf.getChannelData(0);
+  let last=0;
+  for(let i=0;i<n;i++){                       // brown-ish noise reads like a distant crowd
+    last=(last+(Math.random()*2-1)*0.04);
+    if(last>1)last=1;if(last<-1)last=-1;
+    d[i]=last*0.7+(Math.random()*2-1)*0.06;
+  }
+  const src=c.createBufferSource();src.buffer=buf;src.loop=true;
+  const filt=c.createBiquadFilter();filt.type='lowpass';filt.frequency.value=680;filt.Q.value=0.6;
+  const g=c.createGain();g.gain.value=0.05;
+  src.connect(filt);filt.connect(g);g.connect(c.destination);
+  src.start();
+  crowd.src=src;crowd.gain=g;crowd.filt=filt;crowd.on=true;
+  // a slow swell, so it never sits flat
+  crowd.lfo=setInterval(()=>{
+    if(!crowd.gain||muted)return;
+    const t=ac().currentTime;
+    crowd.gain.gain.cancelScheduledValues(t);
+    crowd.gain.gain.linearRampToValueAtTime(rnd(0.035,0.075),t+rnd(1.5,3.5));
+  },2200);
+}
+function crowdStop(){
+  if(crowd.src){try{crowd.src.stop();}catch(e){}}
+  clearInterval(crowd.lfo);crowd.on=false;crowd.src=null;crowd.gain=null;
+}
+function swell(peak,dur){
+  if(!crowd.gain||muted)return;
+  const c=ac(),t=c.currentTime;
+  crowd.gain.gain.cancelScheduledValues(t);
+  crowd.gain.gain.setValueAtTime(crowd.gain.gain.value,t);
+  crowd.gain.gain.linearRampToValueAtTime(peak,t+0.18);
+  crowd.gain.gain.linearRampToValueAtTime(0.05,t+(dur||2.2));
+}
+function claps(n,spread,gain){
+  for(let i=0;i<n;i++)setTimeout(()=>noise(rnd(0.035,0.07),rnd(1400,3400),rnd(500,1200),gain||rnd(0.05,0.13)),rnd(0,spread||1400));
+}
+function whistle(){
+  const c=ac();if(!c||muted)return;
+  const o=c.createOscillator(),g=c.createGain();
+  o.type='sine';o.frequency.setValueAtTime(1700,c.currentTime);
+  o.frequency.exponentialRampToValueAtTime(2600,c.currentTime+0.18);
+  o.frequency.exponentialRampToValueAtTime(1500,c.currentTime+0.42);
+  g.gain.setValueAtTime(0.06,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+0.45);
+  o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+0.46);
+}
+
+// ---------- spoken commentary, using a voice the phone already has ----------
+let voice=null, voiceReady=false, speakOn=true, muted=false;
+function pickVoice(){
+  if(!('speechSynthesis' in window))return;
+  const vs=speechSynthesis.getVoices();
+  if(!vs.length)return;
+  voice=vs.find(v=>/hi[-_]IN/i.test(v.lang))||vs.find(v=>/en[-_]IN/i.test(v.lang))
+      ||vs.find(v=>/^en/i.test(v.lang))||vs[0];
+  voiceReady=true;
+}
+if('speechSynthesis' in window){
+  pickVoice();
+  speechSynthesis.onvoiceschanged=pickVoice;
+}
+let lastSaid=0;
+function say(lines,force){
+  if(!speakOn||muted||!('speechSynthesis' in window))return;
+  const now=performance.now();
+  if(!force&&now-lastSaid<900)return;
+  lastSaid=now;
+  const txt=Array.isArray(lines)?lines[Math.floor(Math.random()*lines.length)]:lines;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(txt);
+    if(voice)u.voice=voice;
+    u.lang=(voice&&voice.lang)||'en-IN';
+    u.rate=1.06;u.pitch=1.0;u.volume=0.95;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+const LINES={
+  six:['Chhakka! Seedha gali ke bahar','Arre wah, chhakka!','Ye to chhat pe gayi','Chhakka ji chhakka'],
+  four:['Chauka! Kya shot','Chaar run, deewar tak','Sundar chauka'],
+  two:['Do run le liye','Daud ke do'],
+  one:['Ek run','Single le liya'],
+  dot:['Dot ball','Kuch nahi bana','Khaali gayi'],
+  bowled:['Bold! Stumps bikhar gaye','Gend seedhi stump pe','Clean bold!'],
+  caught:['Catch out! Pakad li','Haath me chali gayi, out','Out! Shandaar catch'],
+  rope:['Boundary pe catch! Arre yaar','Rope pe lapak liya'],
+  free:['Free hit! Ab jam ke maaro'],
+  fifty:['Pachaas run poore! Shabaash'],
+  josh:['Lagataar maar raha hai!','Aag laga di isne'],
+  dog:['Kutte ko lag gayi, bhaag gaya'],
+  hen:['Murga udd gaya! Pankh hi pankh'],
+  bird:['Chidiyan udd gayin'],
+  throw:['Fielder ko lagi, do run extra'],
+  end:['Innings khatam'],
+  won:['Jeet gaye! Kya baat hai'],
+  lost:['Target door reh gaya'],
+  start:['Chalo shuru karte hain']
+};
+
 const S={
   bat:()=>{noise(0.09,2200,400,0.5);tone(320,0.09,0.25,'square');},
   edge:()=>{noise(0.07,3600,1200,0.22);},
@@ -174,7 +288,12 @@ const S={
     }
     setTimeout(()=>noise(0.4,900,200,0.1,'lowpass'),900);   // pieces settling
   },
-  cheer:()=>{noise(1.5,700,340,0.2,'lowpass');},
+  cheer:()=>{noise(1.2,700,340,0.16,'lowpass');swell(0.16,2.0);claps(14,1500);},
+  roar:()=>{noise(1.8,800,300,0.22,'lowpass');swell(0.22,2.8);claps(22,2000,0.14);
+            whistle();setTimeout(whistle,420);},
+  groan:()=>{noise(1.1,420,180,0.16,'lowpass');swell(0.13,1.8);
+             tone(230,0.6,0.09,'sine');setTimeout(()=>tone(180,0.7,0.08,'sine'),180);},
+  gasp:()=>{noise(0.6,900,420,0.16,'lowpass');swell(0.18,1.4);},
   woof:()=>{tone(240,0.12,0.26,'sawtooth');setTimeout(()=>tone(180,0.18,0.22,'sawtooth'),130);
             setTimeout(()=>tone(520,0.22,0.18,'sawtooth'),300);},
   cluck:()=>{for(let i=0;i<4;i++)setTimeout(()=>tone(rnd(620,980),0.07,0.16,'square'),i*70);
@@ -323,6 +442,7 @@ function resetInnings(keepTarget){
   setJosh();comm('');
   if(!keepTarget){target=0;chasing=false;}
   drawBalls(true);updateHUD();
+  crowdStart();claps(10,1600,0.07);say(LINES.start,true);
   nextBall(700);
 }
 const ballMarks=[];
@@ -471,6 +591,7 @@ function startReplay(w,shotname){
       vx:Math.cos(away)*rnd(30,120), vy:Math.sin(away)*rnd(20,80)-rnd(30,90),
       r:rnd(0,TAU), vr:rnd(-5,5), a:1});
   }
+  S.gasp();say([w.who+' ki khidki tod di!','Kaanch tut gaya, ab bhaago'],true);
   replay={t:0, dur:3.0, w:w, R:R, shards:shards, broke:false, name:shotname||'Chhakka'};
   phase=ST.replay;
   document.body.classList.add('replaying');
@@ -561,7 +682,10 @@ function outcome(r,big,small,ang){
   ballNo++;faced++;freeHit=false;
   ballMarks[ballNo-1]= r>=4?'b':(r>0?'r':'d');
   if(r>0&&ang!==undefined)wagon.push({a:ang,r:r});
-  if(r>=4)S.cheer();
+  if(r>=6)S.roar();else if(r>=4)S.cheer();else if(r>0)claps(4,600,0.05);
+  say(r>=6?LINES.six:r>=4?LINES.four:r===2?LINES.two:r===1?LINES.one:LINES.dot);
+  if(streak>=3)setTimeout(()=>say(LINES.josh,true),1500);
+  if(runs>=50&&runs-r-bonus<50)setTimeout(()=>{S.roar();say(LINES.fifty,true);},1100);
   lastOutcome=big;
   call(big,small+(bonus?' \u00b7 +'+bonus+' josh':''),1400);
   if(runs>best){best=runs;try{localStorage.setItem('gully-best',String(best));}catch(e){}}
@@ -570,7 +694,7 @@ function outcome(r,big,small,ang){
   if(chasing&&runs>target){setTimeout(endGame,900);return;}
   if(Math.random()<0.10&&ballNo<BALLS){
     runs++;freeHit=true;updateHUD();
-    setTimeout(()=>call('No ball','+1 \u00b7 agli ball free hit',1300),600);
+    setTimeout(()=>{call('No ball','+1 \u00b7 agli ball free hit',1300);say(LINES.free,true);},600);
   }
   nextBall(1150);
 }
@@ -579,12 +703,15 @@ function out(big,small,bowled){
     freeHit=false;streak=0;setJosh();
     ballNo++;faced++;ballMarks[ballNo-1]='d';
     call('<span style="color:#2ec4a6">Bach gaye!</span>','Free hit tha \u2014 out nahi',1400);
+    claps(8,900);say(['Bach gaya! Free hit thi'],true);
     drawBalls();updateHUD();phase=ST.result;ball.dead=true;nextBall(1150);
     return;
   }
   streak=0;setJosh();pendingBonus=0;
   wkts++;ballNo++;faced++;ballMarks[ballNo-1]='w';
   if(bowled)S.stumps();else S.aww();
+  S.groan();
+  say(bowled?LINES.bowled:(/Boundary/.test(big)?LINES.rope:LINES.caught));
   lastOutcome=big;
   call('<span style="color:#e4572e">'+big+'</span>',small,1500);
   drawBalls();updateHUD();
@@ -594,6 +721,8 @@ function out(big,small,bowled){
 function endGame(){
   phase=ST.done;
   const won=chasing&&runs>target;
+  if(won){S.roar();say(LINES.won,true);}else{S.cheer();say(chasing?LINES.lost:LINES.end,true);}
+  setTimeout(crowdStop,2600);
   $('ov-t').textContent=chasing?(won?'Jeet gaye!':'Haar gaye'):'Innings khatam';
   $('ov-score').textContent=runs+'/'+wkts;
   const sr=faced?Math.round(runs/faced*100):0;
@@ -618,6 +747,7 @@ function hitStuff(){
       const y=zy(c.z), x=zx(c.x,c.z);
       puff(x,y-26*zs(c.z), c.k==='hen'?'#c24d36':(c.k==='dog'?'#7a5636':'#4a5568'), c.k==='bird'?7:12);
       comm(c.say,true);
+      say(LINES[c.k]||c.say);claps(6,800,0.06);
       ball.vx*=0.55;ball.away*=0.8;
       return;
     }
@@ -631,6 +761,7 @@ function hitStuff(){
         ball.vx*=-0.45;ball.away*=0.55;
         pendingBonus+=2;
         comm(f.n+' ko lag gayi \u2014 2 overthrow run',true);
+        say(LINES.throw);
         return;
       }
     }
@@ -657,6 +788,34 @@ function drawWagon(){
   g.fillStyle='rgba(246,241,231,.55)';g.font='900 9px system-ui';g.textAlign='center';
   g.fillText('WAGON WHEEL',cx,12);
 }
+
+// ---------- sound switches ----------
+try{muted=localStorage.getItem('gully-mute')==='1';}catch(e){}
+try{speakOn=localStorage.getItem('gully-voice')!=='0';}catch(e){}
+function paintSound(){
+  $('b-mute').classList.toggle('off',muted);
+  $('b-voice').classList.toggle('off',!speakOn||muted);
+}
+$('b-mute').addEventListener('click',()=>{
+  muted=!muted;
+  try{localStorage.setItem('gully-mute',muted?'1':'0');}catch(e){}
+  if(muted){
+    if(crowd.gain)crowd.gain.gain.value=0;
+    if('speechSynthesis' in window)try{speechSynthesis.cancel();}catch(e){}
+  }else{
+    ac();if(!crowd.on&&phase!==ST.wait&&phase!==ST.done)crowdStart();
+    if(crowd.gain)crowd.gain.gain.value=0.05;
+  }
+  paintSound();
+});
+$('b-voice').addEventListener('click',()=>{
+  speakOn=!speakOn;
+  try{localStorage.setItem('gully-voice',speakOn?'1':'0');}catch(e){}
+  if(!speakOn&&'speechSynthesis' in window)try{speechSynthesis.cancel();}catch(e){}
+  else if(speakOn&&!muted)say(['Commentary chalu'],true);
+  paintSound();
+});
+paintSound();
 
 // ---------- input ----------
 let sx=0,sy=0,st=0,down=false;
@@ -930,8 +1089,12 @@ function frame(now){
   if(shakeT>0){shakeT-=dt;ctx.translate(rnd(-6,6)*shakeT*2,rnd(-5,5)*shakeT*2);}
   if(phase===ST.replay&&replay){drawReplay();ctx.restore();requestAnimationFrame(frame);return;}
   drawScene();
-  for(const f of FIELDERS)if(f.z<0.6)drawFielder(f);
-  for(const c of critters)drawCritter(c);
+  // fielders and animals share the street, so draw far ones first
+  const people=[];
+  for(const f of FIELDERS)if(f.z<0.6)people.push({z:f.z,d:()=>drawFielder(f)});
+  for(const c of critters)people.push({z:c.z,d:()=>drawCritter(c)});
+  people.sort((a,b)=>a.z-b.z);
+  for(const q of people)q.d();
   drawFeathers();
   if(phase===ST.runup||phase===ST.flight)drawBowler();
   drawBall();
@@ -1023,6 +1186,9 @@ window.__c={
   feathers:()=>feathers.length,
   bonus:()=>pendingBonus,
   hitStuff:()=>hitStuff(),
+  sound:()=>({muted:muted,speak:speakOn,crowd:crowd.on,said:window.__said||[]}),
+  mute:()=>$('b-mute').click(),
+  voiceBtn:()=>$('b-voice').click(),
   overs:(n)=>{$(n===5?'o5':'o2').click();}
 };
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
