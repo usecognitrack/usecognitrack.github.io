@@ -37,6 +37,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0f12;touch-action:n
   font-size:clamp(30px,11vw,56px);font-weight:900;text-align:center;line-height:1.05;text-shadow:0 6px 22px #000;width:92vw}
 #call.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #call small{display:block;font-size:.36em;font-weight:800;color:var(--mut);margin-top:8px;text-shadow:0 2px 8px #000}
+#comm{position:absolute;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 86px);text-align:center;
+  font-size:12.5px;font-weight:800;color:var(--mut);opacity:0;transition:.2s;text-shadow:0 2px 8px #000;padding:0 16px}
+#comm.on{opacity:1}
+#comm.hot{color:var(--gold)}
+#josh{position:absolute;right:12px;top:calc(max(10px,env(safe-area-inset-top)) + 54px);text-align:right;
+  font-size:11px;font-weight:900;color:var(--red);letter-spacing:.12em;opacity:0;transition:.2s;text-shadow:0 2px 8px #000}
+#josh.on{opacity:1}
+#josh b{color:var(--gold);letter-spacing:.04em}
+#wagon{display:block;margin:0 auto 16px;border-radius:12px;background:rgba(255,255,255,.04)}
+.overs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.overs button{pointer-events:auto;background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:12px;
+  padding:11px 8px;color:var(--ink);font:900 14px/1.25 inherit}
+.overs button.on{border-color:var(--gold);background:rgba(255,209,102,.12)}
+.overs button small{display:block;font-size:10.5px;font-weight:700;color:var(--mut);margin-top:3px}
 #hint{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;
   font-size:12.5px;font-weight:800;color:var(--mut);text-shadow:0 2px 8px #000}
 .ov{position:absolute;inset:0;display:none;place-items:center;background:rgba(9,11,14,.92);pointer-events:auto;padding:24px;overflow:auto}
@@ -62,18 +76,27 @@ button.ghost{background:rgba(255,255,255,.08);color:var(--ink);margin-top:9px}
   <div class="tgt"><b id="need">&nbsp;</b><span id="needl">&nbsp;</span></div>
   <div id="balls"></div>
   <div id="call"></div>
+  <div id="josh"></div>
+  <div id="comm"></div>
   <div id="hint">Swipe karke shot khelo</div>
 
   <div class="ov on" id="start"><div class="card">
     <h1>Gully <em>Cricket</em></h1>
-    <div class="tag">ek gali &middot; do over &middot; teen wicket</div>
+    <div class="tag">ek gali &middot; teen wicket</div>
     <ul>
       <li>Ball aapki taraf aayegi. <b>Swipe karo</b> us disha me jidhar maarna hai &mdash; straight, off, leg, ya upar lofted.</li>
       <li><b>Timing sab kuch hai.</b> Sahi waqt pe swipe = chauka-chhakka. Jaldi ya der = catch ya bold.</li>
       <li>Upar swipe = hawa me &mdash; chhakka bhi, catch bhi.</li>
       <li><b>Khidki todi</b> to 6 + bonus, par Sharma ji gussa honge.</li>
-      <li>3 wicket gaye ya 12 ball khatam &mdash; khel khatam.</li>
+      <li><b>Gend pehchano:</b> tez, yorker, bouncer, slower aur spin &mdash; har ek alag timing maangti hai. Upar likha aa jaata hai.</li>
+      <li>Lagataar chauke-chhakke = <b>Josh</b> &mdash; har boundary pe extra runs.</li>
+      <li>Kabhi no ball hoga &mdash; agli gend <b>free hit</b>, us pe out nahi ho sakte.</li>
+      <li>3 wicket gaye ya overs khatam &mdash; khel khatam, phir wagon wheel dikhega.</li>
     </ul>
+    <div class="overs">
+      <button id="o2" class="on">2 over<small>12 ball</small></button>
+      <button id="o5">5 over<small>30 ball</small></button>
+    </div>
     <button class="play" id="go">Khelna shuru</button>
     <p class="note">Sab kuch aapke phone me chalta hai &mdash; na account, na internet.</p>
   </div></div>
@@ -82,6 +105,7 @@ button.ghost{background:rgba(255,255,255,.08);color:var(--ink);margin-top:9px}
     <h1 id="ov-t">Khel khatam</h1>
     <div class="big" id="ov-score">0</div>
     <div class="sub" id="ov-sub"></div>
+    <canvas id="wagon" width="240" height="150"></canvas>
     <button class="play" id="again">Phir se</button>
     <button class="play ghost" id="chase">Target chase karo</button>
   </div></div>
@@ -149,7 +173,16 @@ function zx(x,z){return VW/2+x*lerp(0.22,1,Math.pow(clamp(z,0,1.6),1.2));}   // 
 const ST={wait:'wait',runup:'runup',flight:'flight',hit:'hit',result:'result',done:'done'};
 let phase=ST.wait, t=0, ball=null, shot=null, runs=0, wkts=0, ballNo=0, target=0, chasing=false;
 let swingAnim=0, batAngle=0, runupT=0, shakeT=0, best=0, lastOutcome='';
-const BALLS=12, MAXW=3;
+let BALLS=12; const MAXW=3;
+let ballType=null, freeHit=false, streak=0, fours=0, sixes=0, faced=0, fieldAnim=null;
+const wagon=[];
+const TYPES=[
+ {id:'pace',   n:'Tez gend',    col:'#c0392b', vz:[0.96,1.14], len:[0.50,0.74], spin:[-10,10],  win:1.0,  tell:'Seam upar — tez aayegi'},
+ {id:'yorker', n:'Yorker!',     col:'#a93226', vz:[1.02,1.20], len:[0.86,0.96], spin:[-6,6],    win:0.78, tell:'Paon ki taraf — sambhalo'},
+ {id:'bouncer',n:'Bouncer!',    col:'#8e2b20', vz:[0.90,1.06], len:[0.28,0.40], spin:[-8,8],    win:0.85, tell:'Chhoti — upar uthegi'},
+ {id:'slower', n:'Slower ball', col:'#e8955b', vz:[0.58,0.72], len:[0.56,0.74], spin:[-12,12],  win:1.15, tell:'Dheemi — ruk kar khelo'},
+ {id:'spin',   n:'Spin',        col:'#b2533a', vz:[0.60,0.80], len:[0.52,0.74], spin:[-40,40],  win:1.0,  tell:'Ghoomegi — line badlegi'}
+];
 try{best=Number(localStorage.getItem('gully-best'))||0;}catch(e){}
 
 const FIELDERS=[
@@ -161,6 +194,8 @@ const WINDOW={x:118,z:-0.30,w:70,h:52,broken:false};
 
 function resetInnings(keepTarget){
   runs=0;wkts=0;ballNo=0;phase=ST.wait;ball=null;shot=null;WINDOW.broken=false;
+  streak=0;fours=0;sixes=0;faced=0;freeHit=false;fieldAnim=null;wagon.length=0;
+  setJosh();comm('');
   if(!keepTarget){target=0;chasing=false;}
   drawBalls(true);updateHUD();
   nextBall(700);
@@ -184,6 +219,26 @@ function updateHUD(){
     $('needl').textContent=need>0?'chahiye':'ho gaya';
   }else{$('need').textContent='';$('needl').textContent='';}
 }
+function setJosh(){
+  const el=$('josh');
+  el.innerHTML=streak>=2?('\u25cf'.repeat(Math.min(5,streak))+' <b>JOSH x'+Math.min(3,streak-1)+'</b>'):'';
+  el.classList.toggle('on',streak>=2);
+}
+function comm(txt,hot){
+  const el=$('comm');
+  el.textContent=txt||'';
+  el.classList.toggle('on',!!txt);
+  el.classList.toggle('hot',!!hot);
+}
+function shotName(ang,power,lofted){
+  const a=ang+Math.PI/2;                      // 0 = straight up the ground
+  const deg=a*180/Math.PI;
+  if(Math.abs(deg)<22)return lofted?'Lofted straight drive':'Straight drive';
+  if(deg<=-22&&deg>-60)return lofted?'Lofted cover drive':'Cover drive';
+  if(deg<=-60)return lofted?'Upper cut':'Late cut';
+  if(deg>=22&&deg<60)return lofted?'Lofted flick':'On drive';
+  return lofted?'Pull shot':'Leg glance';
+}
 function call(big,small,ms){
   $('call').innerHTML=big+(small?'<small>'+small+'</small>':'');
   $('call').classList.add('on');
@@ -194,11 +249,18 @@ function call(big,small,ms){
 function nextBall(delay){
   if(ballNo>=BALLS||wkts>=MAXW){setTimeout(endGame,delay||900);return;}
   setTimeout(()=>{
-    phase=ST.runup;runupT=0;
-    const line=rnd(-46,46), len=rnd(0.42,0.80);
-    ball={x:line*0.25,z:-0.12,h:34,vz:rnd(0.78,1.05),line:line,len:len,
-          bounced:false,spin:rnd(-16,16),hit:false,flying:false,vx:0,vh:0,away:0,dead:false};
+    phase=ST.runup;runupT=0;fieldAnim=null;
+    const over=Math.floor(ballNo/6);
+    const ramp=1+over*0.055;                                  // har over thoda tez
+    const T=TYPES[Math.floor(rnd(0,TYPES.length))];
+    ballType=T;
+    const line=rnd(-46,46);
+    ball={x:line*0.25,z:-0.12,h:34,vz:rnd(T.vz[0],T.vz[1])*ramp,line:line,
+          len:rnd(T.len[0],T.len[1]),bounced:false,spin:rnd(T.spin[0],T.spin[1]),
+          hit:false,flying:false,vx:0,vh:0,away:0,dead:false,col:T.col,win:T.win};
     shot=null;swingAnim=0;
+    comm(T.n+' — '+T.tell, T.id==='yorker'||T.id==='bouncer');
+    if(freeHit)comm('FREE HIT — out nahi ho sakte',true);
   },delay||900);
 }
 function release(){
@@ -211,8 +273,9 @@ function swipe(ang,power){
   // contact window: the ball is playable between z .78 and 1.06, perfect at .92
   const z=ball.z;
   if(z<0.60){judge('early',ang,power);return;}
+  const w=(ball.win||1);
   const off=Math.abs(z-0.93);
-  let q = off<0.045?'perfect' : off<0.10?'good' : off<0.16?'ok' : 'late';
+  let q = off<0.045*w?'perfect' : off<0.10*w?'good' : off<0.16*w?'ok' : 'late';
   judge(q,ang,power);
 }
 function judge(q,ang,power){
@@ -221,9 +284,9 @@ function judge(q,ang,power){
   const lofted = power>0.55 || Math.abs(ang+Math.PI/2)<0.75;
   const dirX = Math.cos(ang);       // -1 left .. +1 right
   const straight = 1-Math.abs(dirX);
+  const name=shotName(ang,power,lofted);
   if(q==='early'||q==='late'){
-    // beaten
-    if(Math.random()<0.55){out('Bold!','Timing gayi \u2014 middle stump',true);}
+    if(Math.random()<0.55){out('Bold!',name+' bahut '+(q==='early'?'jaldi':'der')+' \u2014 middle stump',true);}
     else{S.edge();outcome(0,'Miss','Bat aur ball ka milan hi nahi hua');}
     return;
   }
@@ -239,8 +302,16 @@ function judge(q,ang,power){
       if(Math.abs(f.x-landX)<70&&Math.random()<(q==='ok'?0.75:0.45)){caught=f;break;}
     }
   }
+  // the nearest fielder sets off after it
+  let chaser=null,cd=1e9;
+  for(const f of FIELDERS){const d=Math.abs(f.x-landX);if(d<cd){cd=d;chaser=f;}}
+  if(chaser)fieldAnim={f:chaser,dx:clamp(landX-chaser.x,-150,150),t:0,catch:!!caught};
   setTimeout(()=>{
-    if(caught){out('Catch!',caught.n+' ne lapak liya',false);return;}
+    if(caught){out('Catch!',caught.n+' ne lapak liya \u2014 '+name+' seedha haath me',false);return;}
+    if(q==='perfect'&&lofted&&!freeHit&&Math.random()<0.14){
+      out('Boundary pe catch!',name+' \u2014 '+(chaser?chaser.n:'fielder')+' ne rope pe pakad li',false);
+      return;
+    }
     if(q==='perfect'&&lofted){
       const hitsWindow = Math.abs(landX-WINDOW.x*2.1)<120 && !WINDOW.broken;
       if(hitsWindow){
@@ -249,32 +320,52 @@ function judge(q,ang,power){
         runs+=2;updateHUD();
         return;
       }
-      outcome(6,'CHHAKKA!','Gali ke bahar, seedha chhat pe');
+      outcome(6,'CHHAKKA!',name+' \u2014 gali ke bahar',ang);
       return;
     }
-    if(q==='perfect'){outcome(4,'CHAUKA!','Zameen pe, deewar tak');return;}
+    if(q==='perfect'){outcome(4,'CHAUKA!',name+' \u2014 zameen pe, deewar tak',ang);return;}
     if(q==='good'){
-      if(lofted){outcome(Math.random()<0.5?6:4,'Shot!','Upar uthi aur nikal gayi');}
-      else outcome(Math.random()<0.6?4:2,'Timed!','Gap nikal gaya');
+      if(lofted){outcome(Math.random()<0.5?6:4,'Shot!',name+' \u2014 upar uthi aur nikal gayi',ang);}
+      else outcome(Math.random()<0.6?4:2,'Timed!',name+' \u2014 gap nikal gaya',ang);
       return;
     }
-    outcome(Math.random()<0.5?1:2,'Single','Bas dhakel diya');
+    outcome(Math.random()<0.5?1:2,'Single',name+' \u2014 bas dhakel diya',ang);
   },560);
 }
-function outcome(r,big,small,label){
-  runs+=r;ballNo++;
+function outcome(r,big,small,ang){
+  let bonus=0;
+  if(r>=4){
+    streak++;
+    if(streak>=2){bonus=Math.min(3,streak-1)*2;}
+    if(r===4)fours++;else sixes++;
+  }else streak=0;
+  setJosh();
+  runs+=r+bonus;ballNo++;faced++;freeHit=false;
   ballMarks[ballNo-1]= r>=4?'b':(r>0?'r':'d');
+  if(r>0&&ang!==undefined)wagon.push({a:ang,r:r});
   if(r>=4)S.cheer();
   lastOutcome=big;
-  call(big,small,1400);
+  call(big,small+(bonus?' \u00b7 +'+bonus+' josh':''),1400);
   if(runs>best){best=runs;try{localStorage.setItem('gully-best',String(best));}catch(e){}}
   drawBalls();updateHUD();
   phase=ST.result;
   if(chasing&&runs>target){setTimeout(endGame,900);return;}
+  if(Math.random()<0.10&&ballNo<BALLS){
+    runs++;freeHit=true;updateHUD();
+    setTimeout(()=>call('No ball','+1 \u00b7 agli ball free hit',1300),600);
+  }
   nextBall(1150);
 }
 function out(big,small,bowled){
-  wkts++;ballNo++;ballMarks[ballNo-1]='w';
+  if(freeHit){
+    freeHit=false;streak=0;setJosh();
+    ballNo++;faced++;ballMarks[ballNo-1]='d';
+    call('<span style="color:#2ec4a6">Bach gaye!</span>','Free hit tha \u2014 out nahi',1400);
+    drawBalls();updateHUD();phase=ST.result;ball.dead=true;nextBall(1150);
+    return;
+  }
+  streak=0;setJosh();
+  wkts++;ballNo++;faced++;ballMarks[ballNo-1]='w';
   if(bowled)S.stumps();else S.aww();
   lastOutcome=big;
   call('<span style="color:#e4572e">'+big+'</span>',small,1500);
@@ -287,12 +378,36 @@ function endGame(){
   const won=chasing&&runs>target;
   $('ov-t').textContent=chasing?(won?'Jeet gaye!':'Haar gaye'):'Innings khatam';
   $('ov-score').textContent=runs+'/'+wkts;
-  $('ov-sub').textContent=chasing
+  const sr=faced?Math.round(runs/faced*100):0;
+  $('ov-sub').innerHTML=(chasing
     ? (won?('Target '+(target+1)+' \u2014 '+(BALLS-ballNo)+' ball bachi'):('Target '+(target+1)+' tha, '+(target+1-runs)+' se reh gaye'))
-    : (runs+' runs in '+BALLS+' balls \u00b7 best '+best);
+    : (runs+' runs in '+faced+' balls \u00b7 best '+best))
+    +'<br>'+fours+' chauke \u00b7 '+sixes+' chhakke \u00b7 SR '+sr;
+  drawWagon();
   $('chase').style.display=chasing?'none':'block';
   $('chase').textContent='Target chase karo ('+(runs+1)+')';
   $('over').classList.add('on');
+}
+
+function drawWagon(){
+  const c=$('wagon'), g=c.getContext('2d'), W2=c.width, H2=c.height;
+  g.clearRect(0,0,W2,H2);
+  const cx=W2/2, cy=H2-16, R=H2-28;
+  g.fillStyle='rgba(46,196,166,.10)';
+  g.beginPath();g.arc(cx,cy,R,Math.PI,TAU);g.closePath();g.fill();
+  g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1;
+  g.beginPath();g.arc(cx,cy,R,Math.PI,TAU);g.stroke();
+  g.beginPath();g.moveTo(cx-R,cy);g.lineTo(cx+R,cy);g.stroke();
+  for(const w of wagon){
+    const len=R*(w.r>=6?1:w.r===4?0.78:0.42);
+    g.strokeStyle=w.r>=6?'#ffd166':w.r===4?'#2ec4a6':'rgba(255,255,255,.35)';
+    g.lineWidth=w.r>=4?2.5:1.5;
+    g.beginPath();g.moveTo(cx,cy);
+    g.lineTo(cx+Math.cos(w.a)*len,cy+Math.sin(w.a)*len*0.92);g.stroke();
+  }
+  g.fillStyle='#f6f1e7';g.beginPath();g.arc(cx,cy,3.5,0,TAU);g.fill();
+  g.fillStyle='rgba(246,241,231,.55)';g.font='900 9px system-ui';g.textAlign='center';
+  g.fillText('WAGON WHEEL',cx,12);
 }
 
 // ---------- input ----------
@@ -443,7 +558,9 @@ function drawBowler(){
 }
 
 function drawFielder(f){
-  const y=zy(f.z), s=zs(f.z)*0.95, x=zx(f.x,f.z);
+  let ox=0;
+  if(fieldAnim&&fieldAnim.f===f)ox=fieldAnim.dx*ease(clamp(fieldAnim.t,0,1));
+  const y=zy(f.z), s=zs(f.z)*0.95, x=zx(f.x+ox,f.z);
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
   ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(0,4,40,11,0,0,TAU);ctx.fill();
   limb(-7,-72,-13,-4,17,'#3c4250','#2b303b');
@@ -530,8 +647,17 @@ function drawBall(){
     if(zz<-0.2||zz>1.6)continue;
     ctx.beginPath();ctx.arc(zx(ball.x-ball.vx*i*2,zz),zy(zz)-ball.h*zs(zz),r*(1-i*0.17),0,TAU);ctx.fill();
   }
+  // timing ring: it closes in on the ball, and matches it at the perfect moment
+  if(!ball.flying&&!ball.hit&&z>0.45){
+    const k=clamp((z-0.45)/(0.93-0.45),0,1.6);
+    const ring=r+ (1-k)*58;
+    const near=Math.abs(1-k);
+    ctx.strokeStyle=near<0.07?'rgba(46,196,166,.95)':near<0.18?'rgba(255,209,102,.75)':'rgba(255,255,255,.3)';
+    ctx.lineWidth=near<0.07?4:2.5;
+    ctx.beginPath();ctx.arc(x,y,Math.max(r+1,ring),0,TAU);ctx.stroke();
+  }
   const bg=ctx.createRadialGradient(x-r*0.35,y-r*0.4,r*0.15,x,y,r);
-  bg.addColorStop(0,'#ff9b86');bg.addColorStop(.55,'#c0392b');bg.addColorStop(1,'#6e1d14');
+  bg.addColorStop(0,'#ff9b86');bg.addColorStop(.55,ball.col||'#c0392b');bg.addColorStop(1,'#6e1d14');
   ctx.fillStyle=bg;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
   if(r>4){ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=Math.max(1,r*0.16);
     ctx.beginPath();ctx.arc(x,y,r*0.78,0.5,2.1);ctx.stroke();}
@@ -561,6 +687,7 @@ function frame(now){
 }
 function step(dt){
   if(swingAnim>0)swingAnim=Math.max(0,swingAnim-dt*2.6);
+  if(fieldAnim)fieldAnim.t+=dt*1.5;
   if(phase===ST.runup){
     runupT+=dt*1.25;
     if(runupT>=1){release();}
@@ -595,6 +722,8 @@ function step(dt){
 requestAnimationFrame(frame);
 
 // ---------- buttons ----------
+$('o2').addEventListener('click',()=>{BALLS=12;$('o2').classList.add('on');$('o5').classList.remove('on');});
+$('o5').addEventListener('click',()=>{BALLS=30;$('o5').classList.add('on');$('o2').classList.remove('on');});
 $('go').addEventListener('click',()=>{ac();$('start').classList.remove('on');resetInnings(false);});
 $('again').addEventListener('click',()=>{$('over').classList.remove('on');chasing=false;resetInnings(false);});
 $('chase').addEventListener('click',()=>{
@@ -613,7 +742,11 @@ window.__c={
   perfect:(pw)=>{if(ball){ball.z=0.93;}swipe(-Math.PI/2,pw===undefined?0.9:pw);},
   straightDrive:()=>{if(ball){ball.z=0.93;}swipe(-Math.PI/2,0.2);},
   late:()=>{if(ball){ball.z=0.40;}swipe(-Math.PI/2,0.8);},
-  skipToEnd:()=>{ballNo=BALLS-1;}
+  skipToEnd:()=>{ballNo=BALLS-1;},
+  info:()=>({type:ballType&&ballType.id,freeHit:freeHit,streak:streak,fours:fours,sixes:sixes,
+             wagon:wagon.length,balls:BALLS,comm:$('comm').textContent}),
+  setFreeHit:()=>{freeHit=true;},
+  overs:(n)=>{$(n===5?'o5':'o2').click();}
 };
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
