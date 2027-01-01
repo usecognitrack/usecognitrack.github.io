@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CricPulse</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CricPulse">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="claude:search" content="A fast cricket score app with no ads and no tracking. Live, upcoming and recent matches, full scorecards, a follow list for the teams you care about, auto refresh that pauses when you are not looking, an API quota meter, and the last scores kept for offline. Runs entirely in the browser with your own free cricket data API key.">
+<style>
+@font-face{font-family:"Libre Franklin";src:url("../lf.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f7f5f1,#0e1014);
+  --card:light-dark(#ffffff,#171a20);
+  --card2:light-dark(#f1eee8,#1e222a);
+  --ink:light-dark(#16181d,#f2f0ec);
+  --mut:light-dark(#6d7380,#99a0ad);
+  --line:light-dark(#e3dfd7,#262b34);
+  --live:#e4572e; --ok:#18a957; --gold:#c98a00;
+  --acc:light-dark(#1c6fd4,#58a6ff);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);
+  font-family:"Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
+  padding:max(10px,env(safe-area-inset-top)) 14px 0}
+.bar{display:flex;align-items:center;gap:10px;padding-bottom:9px}
+.logo{font-size:19px;font-weight:900;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
+.pulse{width:9px;height:9px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 color-mix(in srgb,var(--live) 70%,transparent);animation:pl 1.8s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 9px rgba(228,87,46,0)}100%{box-shadow:0 0 0 0 rgba(228,87,46,0)}}
+.grow{flex:1}
+.ibtn{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:var(--card)}
+.ibtn:active{background:var(--card2)}
+.tabs{display:flex;gap:4px;overflow:auto;padding-bottom:8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{padding:8px 14px;border-radius:999px;font-size:13px;font-weight:800;color:var(--mut);white-space:nowrap}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.meta{display:flex;align-items:center;gap:8px;padding:0 14px 8px;font-size:11px;font-weight:700;color:var(--mut)}
+.meta .dot{width:5px;height:5px;border-radius:50%;background:var(--mut)}
+.quota{flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden;max-width:110px}
+.quota i{display:block;height:100%;background:var(--ok)}
+.quota i.hot{background:var(--live)}
+main{padding:12px 14px 0;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:11px;
+  display:block;width:100%;text-align:left}
+.card:active{transform:scale(.995)}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.badge{font-size:9.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;padding:3px 7px;border-radius:6px;
+  background:var(--card2);color:var(--mut)}
+.badge.live{background:color-mix(in srgb,var(--live) 16%,transparent);color:var(--live)}
+.series{font-size:11px;font-weight:700;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.star{font-size:15px;line-height:1;padding:4px;color:var(--mut)}
+.star.on{color:var(--gold)}
+.team{display:flex;align-items:center;gap:10px;padding:5px 0}
+.crest{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:11px;font-weight:900;
+  color:#fff;flex:none;letter-spacing:-.02em}
+.tn{font-size:15px;font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc{font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sc small{font-size:11.5px;font-weight:700;color:var(--mut);margin-left:5px}
+.team.dim .tn,.team.dim .sc{opacity:.5}
+.status{font-size:12.5px;font-weight:800;color:var(--acc);margin-top:9px;padding-top:9px;border-top:1px solid var(--line);
+  display:flex;gap:8px;align-items:center}
+.status.done{color:var(--ok)}
+.status.live{color:var(--live)}
+.rr{margin-left:auto;font-weight:800;color:var(--mut);font-size:11.5px;white-space:nowrap}
+.empty{text-align:center;padding:46px 20px;color:var(--mut)}
+.empty b{display:block;font-size:16px;color:var(--ink);margin-bottom:6px}
+.empty p{font-size:13px;line-height:1.6;margin:0 0 16px}
+.btn{background:var(--acc);color:#fff;border-radius:12px;padding:13px 20px;font-weight:900;font-size:14px;display:inline-block}
+.btn.g{background:var(--card2);color:var(--ink)}
+.sheet{position:fixed;inset:0;z-index:40;background:var(--bg);overflow:auto;display:none;
+  padding:max(12px,env(safe-area-inset-top)) 0 calc(28px + env(safe-area-inset-bottom))}
+.sheet.on{display:block}
+.shead{display:flex;align-items:center;gap:10px;padding:0 14px 12px;position:sticky;top:0;background:var(--bg);z-index:2}
+.shead b{font-size:15px;font-weight:900;flex:1;line-height:1.3}
+.sbody{padding:0 14px;max-width:760px;margin:0 auto}
+h3{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:20px 0 8px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:right;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding:5px 4px;font-weight:900}
+th:first-child{text-align:left}
+td{padding:8px 4px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+td:first-child{text-align:left;font-weight:800}
+td small{display:block;font-size:10.5px;color:var(--mut);font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.kv span{color:var(--mut);font-weight:700}
+.kv b{font-weight:800;text-align:right}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
+input,select{width:100%;padding:13px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);
+  color:var(--ink);font:800 14px/1.2 inherit}
+.help{font-size:11.5px;color:var(--mut);line-height:1.55;margin:6px 0 0}
+.help a{color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{font-size:12px;font-weight:800;padding:7px 11px;border-radius:999px;background:var(--card2);color:var(--mut)}
+.chips button.on{background:var(--acc);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,16px);
+  background:var(--ink);color:var(--bg);font-size:13px;font-weight:800;padding:11px 16px;border-radius:999px;
+  opacity:0;transition:.22s;pointer-events:none;z-index:60;max-width:86vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.sk{height:96px;border-radius:16px;background:linear-gradient(100deg,var(--card) 30%,var(--card2) 50%,var(--card) 70%);
+  background-size:220% 100%;animation:sh 1.3s infinite;margin-bottom:11px}
+@keyframes sh{to{background-position:-220% 0}}
+footer{text-align:center;font-size:11px;color:var(--mut);padding:26px 16px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="logo"><span class="pulse"></span>CricPulse</div>
+    <div class="grow"></div>
+    <button class="ibtn" id="b-refresh" title="Refresh">&#8635;</button>
+    <button class="ibtn" id="b-set" title="Settings">&#9881;</button>
+  </div>
+  <div class="tabs" id="tabs">
+    <button data-t="live" class="on">Live</button>
+    <button data-t="upcoming">Upcoming</button>
+    <button data-t="recent">Recent</button>
+    <button data-t="fav">Following</button>
+  </div>
+</header>
+
+<div class="meta">
+  <span id="m-upd">not loaded</span>
+  <span class="dot"></span>
+  <span id="m-src">demo data</span>
+  <div class="grow"></div>
+  <span id="m-hits">&nbsp;</span>
+  <div class="quota"><i id="m-bar" style="width:0%"></i></div>
+</div>
+
+<main id="list"></main>
+<footer>No ads, no tracking, nothing stored on any server.<br>Scores from your own cricketdata.org key.</footer>
+
+<div class="sheet" id="detail">
+  <div class="shead"><button class="ibtn" id="d-back">&#8592;</button><b id="d-title">Match</b></div>
+  <div class="sbody" id="d-body"></div>
+</div>
+
+<div class="sheet" id="settings">
+  <div class="shead"><button class="ibtn" id="s-back">&#8592;</button><b>Settings</b></div>
+  <div class="sbody">
+    <div class="field">
+      <label>cricketdata.org API key</label>
+      <input id="s-key" type="text" placeholder="paste your free key" autocomplete="off" spellcheck="false">
+      <p class="help">Free account pe 100 request/din milte hain. Key lene ke liye
+        <a href="https://cricketdata.org" target="_blank" rel="noopener">cricketdata.org</a> pe sign up karo &mdash;
+        key sirf aapke phone me save hoti hai, kahin bheji nahi jaati.</p>
+    </div>
+    <div class="field">
+      <label>Auto refresh</label>
+      <select id="s-int">
+        <option value="0">Off &mdash; sirf manual</option>
+        <option value="60">Har 1 minute</option>
+        <option value="120" selected>Har 2 minute</option>
+        <option value="300">Har 5 minute</option>
+      </select>
+      <p class="help">Refresh sirf tab hota hai jab app khuli ho aur koi match live ho &mdash; isliye free quota din bhar chalta hai.</p>
+    </div>
+    <div class="field">
+      <label>Sirf ye teams (Following tab)</label>
+      <div class="chips" id="s-teams"></div>
+      <p class="help">Kisi bhi match card pe star dabao, woh yahan aa jaayegi.</p>
+    </div>
+    <div class="field">
+      <label>Demo data</label>
+      <div class="chips"><button id="s-demo">Demo mode</button></div>
+      <p class="help">Bina key ke app kaise dikhta hai, dekhne ke liye.</p>
+    </div>
+    <button class="btn" id="s-save">Save</button>
+    <p class="help" style="margin-top:14px">Key galat ho ya quota khatam ho jaaye to app aakhri scores dikhata rahega &mdash; offline bhi.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const LS={key:'cricpulse-key',fav:'cricpulse-fav',int:'cricpulse-int',cache:'cricpulse-cache',demo:'cricpulse-demo'};
+const API='https://api.cricapi.com/v1/';
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+};
+let key=store.get(LS.key,''), favs=store.get(LS.fav,[]), interval=store.get(LS.int,120);
+let demo=store.get(LS.demo,!key), tab='live', matches=[], info=null, lastUpd=0, timer=null, busy=false;
+
+// ---------- demo payload, so the app works before a key ----------
+const DEMO=[
+ {id:'d1',name:'India vs Australia, 2nd ODI',matchType:'odi',status:'India need 48 runs in 39 balls',
+  venue:'Wankhede Stadium, Mumbai',date:'2027-01-01',dateTimeGMT:'2027-01-01T08:30:00',
+  teams:['India','Australia'],teamInfo:[{name:'India',shortname:'IND'},{name:'Australia',shortname:'AUS'}],
+  score:[{r:286,w:7,o:50,inning:'Australia Inning 1'},{r:239,w:4,o:43.3,inning:'India Inning 1'}],
+  matchStarted:true,matchEnded:false},
+ {id:'d2',name:'Mumbai Indians vs Chennai Super Kings',matchType:'t20',status:'CSK won by 5 wickets',
+  venue:'MA Chidambaram Stadium, Chennai',date:'2026-12-31',dateTimeGMT:'2026-12-31T14:00:00',
+  teams:['Mumbai Indians','Chennai Super Kings'],
+  teamInfo:[{name:'Mumbai Indians',shortname:'MI'},{name:'Chennai Super Kings',shortname:'CSK'}],
+  score:[{r:178,w:6,o:20,inning:'Mumbai Indians Inning 1'},{r:179,w:5,o:19.2,inning:'Chennai Super Kings Inning 1'}],
+  matchStarted:true,matchEnded:true},
+ {id:'d3',name:'England vs Pakistan, 1st Test',matchType:'test',status:'Match starts in 2 days',
+  venue:"Lord's, London",date:'2027-01-03',dateTimeGMT:'2027-01-03T10:00:00',
+  teams:['England','Pakistan'],teamInfo:[{name:'England',shortname:'ENG'},{name:'Pakistan',shortname:'PAK'}],
+  score:[],matchStarted:false,matchEnded:false}
+];
+
+// ---------- helpers ----------
+function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');
+  clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2100);}
+function hue(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h;}
+function crest(name,short){
+  const h=hue(name||'x');
+  return '<span class="crest" style="background:linear-gradient(140deg,hsl('+h+' 62% 46%),hsl('+((h+38)%360)+' 60% 34%))">'
+    +(short||(name||'?').slice(0,3)).toUpperCase().slice(0,4)+'</span>';
+}
+function ago(ts){
+  if(!ts)return 'not loaded';
+  const s=Math.round((Date.now()-ts)/1000);
+  if(s<10)return 'abhi update hua';
+  if(s<60)return s+'s pehle';
+  if(s<3600)return Math.round(s/60)+'m pehle';
+  return Math.round(s/3600)+'h pehle';
+}
+function isLive(m){return m.matchStarted&&!m.matchEnded;}
+function when(m){
+  const d=new Date(m.dateTimeGMT+(m.dateTimeGMT&&m.dateTimeGMT.endsWith('Z')?'':'Z'));
+  if(isNaN(d))return m.date||'';
+  return d.toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+}
+function scoreFor(m,team){
+  const out=(m.score||[]).filter(s=>(s.inning||'').toLowerCase().startsWith((team||'').toLowerCase()));
+  if(!out.length)return null;
+  return out.map(s=>s.r+'/'+s.w+'<small>('+s.o+')</small>').join(' & ');
+}
+function reqRate(m){
+  if(!isLive(m)||!m.score||m.score.length<2)return '';
+  const a=m.score[0], b=m.score[m.score.length-1];
+  const per=m.matchType==='t20'?20:m.matchType==='odi'?50:0;
+  if(!per||!b||b.o>=per)return '';
+  const need=a.r-b.r+1, balls=Math.round((per-b.o)*6);
+  if(need<=0||balls<=0)return '';
+  return need+' off '+balls+' \u00b7 RRR '+(need/(balls/6)).toFixed(2);
+}
+
+// ---------- data ----------
+async function hit(path,params){
+  const q=new URLSearchParams(Object.assign({apikey:key},params||{}));
+  const ctl=new AbortController(), to=setTimeout(()=>ctl.abort(),12000);
+  try{
+    const r=await fetch(API+path+'?'+q,{signal:ctl.signal});
+    const j=await r.json();
+    if(j.info)info=j.info;
+    if(j.status!=='success')throw new Error(j.reason||'API ne mana kar diya');
+    return j.data;
+  }finally{clearTimeout(to);}
+}
+async function load(manual){
+  if(busy)return;busy=true;paint();
+  try{
+    if(demo||!key){
+      matches=DEMO;lastUpd=Date.now();info=null;
+      $('m-src').textContent='demo data';
+    }else{
+      matches=await hit('currentMatches',{offset:0});
+      lastUpd=Date.now();
+      store.set(LS.cache,{at:lastUpd,data:matches});
+      $('m-src').textContent='cricketdata.org';
+    }
+  }catch(e){
+    const c=store.get(LS.cache,null);
+    if(c){matches=c.data;lastUpd=c.at;$('m-src').textContent='cached';}
+    toast(String(e.message||e));
+  }
+  busy=false;paint();
+  if(manual)toast('Refresh ho gaya');
+}
+function schedule(){
+  clearInterval(timer);
+  if(!interval)return;
+  timer=setInterval(()=>{
+    if(document.hidden)return;
+    if(demo)return;
+    if(!matches.some(isLive))return;   // koi live nahi to quota kyun kharch karein
+    load(false);
+  },interval*1000);
+}
+
+// ---------- render ----------
+function filtered(){
+  const l=matches.filter(m=>{
+    if(tab==='live')return isLive(m);
+    if(tab==='upcoming')return !m.matchStarted;
+    if(tab==='recent')return m.matchEnded;
+    return (m.teams||[]).some(t=>favs.includes(t));
+  });
+  return l.sort((a,b)=>(isLive(b)-isLive(a))||String(a.dateTimeGMT).localeCompare(String(b.dateTimeGMT)));
+}
+function paint(){
+  $('m-upd').textContent=busy?'load ho raha hai\u2026':ago(lastUpd);
+  if(info&&info.hitsLimit){
+    const pct=Math.min(100,Math.round(100*info.hitsToday/info.hitsLimit));
+    $('m-hits').textContent=info.hitsToday+'/'+info.hitsLimit;
+    const bar=$('m-bar');bar.style.width=pct+'%';bar.className=pct>80?'hot':'';
+  }else{$('m-hits').textContent='';$('m-bar').style.width='0%';}
+
+  const el=$('list');
+  if(busy&&!matches.length){el.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';return;}
+  const list=filtered();
+  if(!list.length){
+    el.innerHTML='<div class="empty"><b>'+(tab==='fav'?'Abhi koi team follow nahi':'Yahan kuch nahi')+'</b>'
+      +'<p>'+(tab==='fav'?'Kisi match card pe star dabao.':(key||demo?'Doosra tab dekho ya refresh karo.':'Settings me apni free API key daalo.'))+'</p>'
+      +(key||demo?'':'<button class="btn" id="e-key">Key daalo</button>')+'</div>';
+    const ek=document.getElementById('e-key');
+    if(ek)ek.addEventListener('click',()=>$('b-set').click());
+    return;
+  }
+  el.innerHTML=list.map(m=>{
+    const [t1,t2]=m.teams||['',''];
+    const i1=(m.teamInfo||[]).find(i=>i.name===t1)||{}, i2=(m.teamInfo||[]).find(i=>i.name===t2)||{};
+    const s1=scoreFor(m,t1), s2=scoreFor(m,t2);
+    const live=isLive(m);
+    const fav=(m.teams||[]).some(t=>favs.includes(t));
+    const rr=reqRate(m);
+    return '<button class="card" data-id="'+m.id+'">'
+      +'<div class="top">'
+        +'<span class="badge'+(live?' live':'')+'">'+(live?'\u25cf Live':(m.matchEnded?'Result':'Upcoming'))+'</span>'
+        +'<span class="badge">'+(m.matchType||'').toUpperCase()+'</span>'
+        +'<span class="series">'+(m.name||'').replace(/,.*$/,'')+'</span>'
+        +'<span class="star'+(fav?' on':'')+'" data-fav="'+m.id+'">'+(fav?'\u2605':'\u2606')+'</span>'
+      +'</div>'
+      +'<div class="team'+(s1||!s2?'':' dim')+'">'+crest(t1,i1.shortname)+'<span class="tn">'+t1+'</span>'
+        +'<span class="sc">'+(s1||'')+'</span></div>'
+      +'<div class="team'+(s2||!s1?'':' dim')+'">'+crest(t2,i2.shortname)+'<span class="tn">'+t2+'</span>'
+        +'<span class="sc">'+(s2||'')+'</span></div>'
+      +'<div class="status'+(live?' live':(m.matchEnded?' done':''))+'">'
+        +'<span>'+(m.status||(m.matchStarted?'In play':when(m)))+'</span>'
+        +(rr?'<span class="rr">'+rr+'</span>':'')+'</div>'
+    +'</button>';
+  }).join('');
+}
+
+// ---------- detail ----------
+async function openMatch(id){
+  const m=matches.find(x=>x.id===id);if(!m)return;
+  $('d-title').textContent=m.name||'Match';
+  $('d-body').innerHTML='<div class="sk"></div><div class="sk"></div>';
+  $('detail').classList.add('on');
+  let rows='';
+  const head=(m.score||[]).map(s=>'<div class="kv"><span>'+s.inning+'</span><b>'+s.r+'/'+s.w+' ('+s.o+')</b></div>').join('');
+  const facts='<div class="kv"><span>Status</span><b>'+(m.status||'\u2014')+'</b></div>'
+    +'<div class="kv"><span>Venue</span><b>'+(m.venue||'\u2014')+'</b></div>'
+    +'<div class="kv"><span>Start</span><b>'+when(m)+'</b></div>'
+    +'<div class="kv"><span>Format</span><b>'+(m.matchType||'\u2014').toUpperCase()+'</b></div>';
+  if(!demo&&key){
+    try{
+      const d=await hit('match_scorecard',{id:id});
+      for(const inn of (d&&d.scorecard)||[]){
+        rows+='<h3>'+(inn.inning||'Innings')+'</h3><table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>';
+        for(const b of inn.batting||[]){
+          rows+='<tr><td>'+((b.batsman&&b.batsman.name)||'\u2014')+'<small>'+(b['dismissal-text']||b.dismissal||'')+'</small></td>'
+            +'<td>'+(b.r||0)+'</td><td>'+(b.b||0)+'</td><td>'+(b['4s']||0)+'</td><td>'+(b['6s']||0)+'</td><td>'+(b.sr||0)+'</td></tr>';
+        }
+        rows+='</table><table><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>Econ</th></tr>';
+        for(const b of inn.bowling||[]){
+          rows+='<tr><td>'+((b.bowler&&b.bowler.name)||'\u2014')+'</td><td>'+(b.o||0)+'</td><td>'+(b.m||0)+'</td>'
+            +'<td>'+(b.r||0)+'</td><td>'+(b.w||0)+'</td><td>'+(b.eco||0)+'</td></tr>';
+        }
+        rows+='</table>';
+      }
+      if(!rows)rows='<h3>Scorecard</h3><p class="help">Is match ka detailed scorecard abhi nahi mila.</p>';
+    }catch(e){
+      rows='<h3>Scorecard</h3><p class="help">Scorecard nahi aaya: '+(e.message||e)+'</p>';
+    }
+  }else{
+    rows='<h3>Scorecard</h3><p class="help">Demo mode me detailed scorecard nahi hota. Settings me apni key daalo.</p>';
+  }
+  $('d-body').innerHTML='<h3>Score</h3>'+(head||'<p class="help">Abhi koi score nahi.</p>')
+    +'<h3>Match</h3>'+facts+rows;
+}
+
+// ---------- events ----------
+$('list').addEventListener('click',e=>{
+  const st=e.target.closest('[data-fav]');
+  if(st){
+    e.stopPropagation();
+    const m=matches.find(x=>x.id===st.dataset.fav);if(!m)return;
+    const on=(m.teams||[]).some(t=>favs.includes(t));
+    for(const t of m.teams||[]){
+      if(on)favs=favs.filter(f=>f!==t);
+      else if(!favs.includes(t))favs.push(t);
+    }
+    store.set(LS.fav,favs);paint();paintTeams();
+    toast(on?'Follow hata diya':'Follow kar liya');
+    return;
+  }
+  const card=e.target.closest('.card');
+  if(card)openMatch(card.dataset.id);
+});
+$('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  [...$('tabs').children].forEach(c=>c.classList.remove('on'));
+  b.classList.add('on');tab=b.dataset.t;paint();
+});
+$('b-refresh').addEventListener('click',()=>load(true));
+$('b-set').addEventListener('click',()=>{$('s-key').value=key;$('s-int').value=String(interval);
+  $('s-demo').classList.toggle('on',demo);paintTeams();$('settings').classList.add('on');});
+$('s-back').addEventListener('click',()=>$('settings').classList.remove('on'));
+$('d-back').addEventListener('click',()=>$('detail').classList.remove('on'));
+$('s-demo').addEventListener('click',()=>{demo=!demo;$('s-demo').classList.toggle('on',demo);});
+$('s-save').addEventListener('click',()=>{
+  key=$('s-key').value.trim();interval=Number($('s-int').value);
+  store.set(LS.key,key);store.set(LS.int,interval);store.set(LS.demo,demo);
+  $('settings').classList.remove('on');schedule();load(true);
+});
+function paintTeams(){
+  const el=$('s-teams');
+  if(!favs.length){el.innerHTML='<span class="help">Abhi koi nahi</span>';return;}
+  el.innerHTML=favs.map(t=>'<button class="on" data-rm="'+t+'">'+t+' \u00d7</button>').join('');
+}
+$('s-teams').addEventListener('click',e=>{
+  const b=e.target.closest('[data-rm]');if(!b)return;
+  favs=favs.filter(f=>f!==b.dataset.rm);store.set(LS.fav,favs);paintTeams();paint();
+});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&!demo&&key&&Date.now()-lastUpd>45000)load(false);
+});
+setInterval(()=>{if(!busy)$('m-upd').textContent=ago(lastUpd);},15000);
+
+const cached=store.get(LS.cache,null);
+if(cached&&!demo){matches=cached.data;lastUpd=cached.at;$('m-src').textContent='cached';paint();}
+load(false);schedule();
+
+window.__p={
+  state:()=>({tab:tab,n:matches.length,shown:filtered().length,demo:demo,key:!!key,favs:favs.slice(),busy:busy}),
+  tab:(t)=>{[...$('tabs').children].forEach(c=>c.classList.toggle('on',c.dataset.t===t));tab=t;paint();},
+  open:(i)=>{const l=filtered();if(l[i])return openMatch(l[i].id);},
+  setKey:(k)=>{key=k;demo=false;store.set(LS.key,k);store.set(LS.demo,false);return load(true);},
+  star:(i)=>{const l=filtered();document.querySelector('[data-fav="'+l[i].id+'"]').click();},
+  url:(p)=>API+p+'?apikey='+key
+};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>

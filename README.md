@@ -75,3 +75,8 @@ Four original heroes, each with its own origin and its own perk. Installs and pl
 
 **[Gully Cricket](https://usecognitrack.github.io/gully/)** — one street, two overs, three wickets. Swipe to play the
 shot, time it for four and six, break the window for a bonus, then set a target and chase it. Installs and plays offline.
+
+**[CricPulse](https://usecognitrack.github.io/score/)** — live, upcoming and recent cricket with full scorecards.
+No ads, no tracking, nothing stored on a server: it calls cricketdata.org straight from your phone with your own free
+key, refreshes only while a match is live and the app is open, shows how much of the daily quota is left, and keeps the
+last scores for when the connection goes.
