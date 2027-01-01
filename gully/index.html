@@ -37,6 +37,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d0f12;touch-action:n
   font-size:clamp(30px,11vw,56px);font-weight:900;text-align:center;line-height:1.05;text-shadow:0 6px 22px #000;width:92vw}
 #call.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #call small{display:block;font-size:.36em;font-weight:800;color:var(--mut);margin-top:8px;text-shadow:0 2px 8px #000}
+body.replaying .score,body.replaying .tgt,body.replaying #balls,
+body.replaying #hint,body.replaying #comm,body.replaying #josh{opacity:0 !important}
+.score,.tgt,#balls,#hint{transition:opacity .25s}
 #comm{position:absolute;left:0;right:0;top:calc(max(10px,env(safe-area-inset-top)) + 86px);text-align:center;
   font-size:12.5px;font-weight:800;color:var(--mut);opacity:0;transition:.2s;text-shadow:0 2px 8px #000;padding:0 16px}
 #comm.on{opacity:1}
@@ -87,10 +90,12 @@ button.ghost{background:rgba(255,255,255,.08);color:var(--ink);margin-top:9px}
       <li>Ball aapki taraf aayegi. <b>Swipe karo</b> us disha me jidhar maarna hai &mdash; straight, off, leg, ya upar lofted.</li>
       <li><b>Timing sab kuch hai.</b> Sahi waqt pe swipe = chauka-chhakka. Jaldi ya der = catch ya bold.</li>
       <li>Upar swipe = hawa me &mdash; chhakka bhi, catch bhi.</li>
-      <li><b>Khidki todi</b> to 6 + bonus, par Sharma ji gussa honge.</li>
+      <li><b>Khidki todi</b> to 6 + 2 bonus, kaanch tootne ki awaaz, aur <b>slow motion replay</b>. Teen khidkiyan hain &mdash; teeno tod sakte ho.</li>
       <li><b>Gend pehchano:</b> tez, yorker, bouncer, slower aur spin &mdash; har ek alag timing maangti hai. Upar likha aa jaata hai.</li>
       <li>Lagataar chauke-chhakke = <b>Josh</b> &mdash; har boundary pe extra runs.</li>
       <li>Kabhi no ball hoga &mdash; agli gend <b>free hit</b>, us pe out nahi ho sakte.</li>
+      <li>Gali me <b>kutta, murga aur chidiyan</b> ghoomte rehte hain. Ball lag gayi to bhaagenge &mdash; pankh udd jaayenge.</li>
+      <li><b>Fielder ko lag gayi</b> to ball chhitak jaati hai &mdash; 2 overthrow run muft.</li>
       <li>3 wicket gaye ya overs khatam &mdash; khel khatam, phir wagon wheel dikhega.</li>
     </ul>
     <div class="overs">
@@ -156,8 +161,26 @@ const S={
   edge:()=>{noise(0.07,3600,1200,0.22);},
   bounce:()=>{noise(0.05,900,300,0.14);},
   stumps:()=>{noise(0.22,1400,180,0.42);tone(150,0.2,0.2,'sawtooth');},
-  glass:()=>{for(let i=0;i<7;i++)setTimeout(()=>noise(0.09,rnd(3000,7000),rnd(900,2500),0.16),i*40);},
+  glass:()=>{
+    noise(0.06,7000,2600,0.5,'highpass');          // the crack
+    tone(84,0.3,0.22,'sawtooth');                  // the thud of the frame
+    let d=70;
+    for(let i=0;i<16;i++){
+      d+=rnd(40,150);
+      setTimeout(()=>{
+        noise(rnd(0.05,0.14),rnd(2600,7200),rnd(800,2600),rnd(0.05,0.17),'highpass');
+        tone(rnd(1700,4300),rnd(0.05,0.13),0.055,'sine');
+      },d);
+    }
+    setTimeout(()=>noise(0.4,900,200,0.1,'lowpass'),900);   // pieces settling
+  },
   cheer:()=>{noise(1.5,700,340,0.2,'lowpass');},
+  woof:()=>{tone(240,0.12,0.26,'sawtooth');setTimeout(()=>tone(180,0.18,0.22,'sawtooth'),130);
+            setTimeout(()=>tone(520,0.22,0.18,'sawtooth'),300);},
+  cluck:()=>{for(let i=0;i<4;i++)setTimeout(()=>tone(rnd(620,980),0.07,0.16,'square'),i*70);
+             setTimeout(()=>noise(0.35,1800,600,0.14),240);},
+  flutter:()=>{for(let i=0;i<7;i++)setTimeout(()=>noise(0.05,rnd(700,1600),rnd(300,700),0.09,'lowpass'),i*55);},
+  thud:()=>{noise(0.12,600,160,0.3,'lowpass');tone(120,0.16,0.18,'triangle');},
   aww:()=>{tone(220,0.5,0.12,'sine');tone(165,0.6,0.1,'sine');}
 };
 
@@ -170,7 +193,7 @@ function zs(z){return lerp(0.16,1,Math.pow(clamp(z,0,1.6),1.2));}            // 
 function zx(x,z){return VW/2+x*lerp(0.22,1,Math.pow(clamp(z,0,1.6),1.2));}   // x in "near" pixels
 
 // ---------- state ----------
-const ST={wait:'wait',runup:'runup',flight:'flight',hit:'hit',result:'result',done:'done'};
+const ST={wait:'wait',runup:'runup',flight:'flight',hit:'hit',replay:'replay',result:'result',done:'done'};
 let phase=ST.wait, t=0, ball=null, shot=null, runs=0, wkts=0, ballNo=0, target=0, chasing=false;
 let swingAnim=0, batAngle=0, runupT=0, shakeT=0, best=0, lastOutcome='';
 let BALLS=12; const MAXW=3;
@@ -190,11 +213,113 @@ const FIELDERS=[
   {x:-95,z:0.02,n:'Pappu'},{x:110,z:-0.05,n:'Raju'},
   {x:-230,z:0.52,n:'Monu'},{x:225,z:0.50,n:'Sonu'}
 ];
-const WINDOW={x:118,z:-0.30,w:70,h:52,broken:false};
+// x places the window on the wall; hit is where a shot must land to break it
+const WINDOWS=[
+  {x:-560,hit:-330,z:-0.30,w:66,h:50,broken:false,who:'Verma ji'},
+  {x:  90,hit: 120,z:-0.30,w:70,h:52,broken:false,who:'Sharma ji'},
+  {x: 700,hit: 400,z:-0.30,w:62,h:48,broken:false,who:'Gupta aunty'}
+];
+let replay=null;
+let pendingBonus=0;
+const critters=[];
+const CRIT=[
+ {k:'dog',   n:'Kaalu',  say:'Kutte ko lagi \u2014 bhaag gaya!',      sound:'woof'},
+ {k:'hen',   n:'Murga',  say:'Murga udd gaya! Pankh hi pankh',        sound:'cluck'},
+ {k:'bird',  n:'Chidiya',say:'Chidiyan udd gayin',                    sound:'flutter'}
+];
+const feathers=[];
+function spawnCritter(){
+  if(critters.length>=3)return;
+  const c=CRIT[Math.floor(rnd(0,CRIT.length))];
+  const fromLeft=Math.random()<0.5;
+  const z=rnd(0.18,0.72);
+  const n=c.k==='bird'?Math.floor(rnd(2,4)):1;
+  critters.push({k:c.k,n:c.n,say:c.say,sound:c.sound,count:n,
+    x:fromLeft?-rnd(300,420):rnd(300,420),z:z,dir:fromLeft?1:-1,
+    v:c.k==='dog'?rnd(26,44):c.k==='hen'?rnd(14,24):rnd(10,18),
+    t:rnd(0,9),state:'walk',fly:0,gone:0});
+}
+function stepCritters(dt){
+  if(Math.random()<dt*0.42)spawnCritter();
+  for(let i=critters.length-1;i>=0;i--){
+    const c=critters[i];
+    c.t+=dt;
+    if(c.state==='walk'){
+      c.x+=c.dir*c.v*dt;
+      if(c.k==='bird'&&Math.random()<dt*0.12){c.state='flee';c.v*=3;c.fly=1;S.flutter();}
+    }else{
+      c.x+=c.dir*c.v*dt*2.4;
+      c.fly=Math.min(1,c.fly+dt*1.6);
+      c.gone+=dt;
+    }
+    if(Math.abs(c.x)>520||c.gone>3.2)critters.splice(i,1);
+  }
+  for(let i=feathers.length-1;i>=0;i--){
+    const f=feathers[i];
+    f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=30*dt;f.r+=f.vr*dt;f.a-=dt*0.55;
+    if(f.a<=0)feathers.splice(i,1);
+  }
+}
+function puff(x,y,col,n){
+  for(let i=0;i<(n||9);i++)feathers.push({x:x,y:y,vx:rnd(-80,80),vy:rnd(-110,-20),
+    r:rnd(0,TAU),vr:rnd(-5,5),a:1,col:col,s:rnd(4,9)});
+}
+function drawCritter(c){
+  const y=zy(c.z), s=zs(c.z), x=zx(c.x,c.z);
+  const lift=c.state!=='walk'?ease(c.fly)*46*s:0;
+  ctx.save();ctx.translate(x,y-lift);ctx.scale(s*(c.dir<0?-1:1),s);
+  ctx.globalAlpha=c.state!=='walk'?Math.max(0,1-c.gone/3.2):1;
+  if(!lift){ctx.fillStyle='rgba(0,0,0,.34)';ctx.beginPath();ctx.ellipse(0,2,26,7,0,0,TAU);ctx.fill();}
+  const step=Math.sin(c.t*(c.state==='walk'?7:16));
+  if(c.k==='dog'){
+    limb(-12,-16,-14-step*6,-2,5,'#6b4a2f');limb(10,-16,12+step*6,-2,5,'#5c3f28');
+    ctx.fillStyle='#7a5636';ctx.beginPath();ctx.ellipse(0,-22,22,13,0,0,TAU);ctx.fill();
+    ctx.strokeStyle='#6b4a2f';ctx.lineWidth=4;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-20,-26);ctx.quadraticCurveTo(-34,-38+step*8,-30,-46);ctx.stroke();
+    ctx.fillStyle='#8a6340';ctx.beginPath();ctx.ellipse(20,-32,12,10,0,0,TAU);ctx.fill();
+    ctx.beginPath();ctx.moveTo(14,-40);ctx.lineTo(10,-52);ctx.lineTo(22,-43);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#2b2118';ctx.beginPath();ctx.arc(30,-32,2.6,0,TAU);ctx.fill();
+    ctx.beginPath();ctx.arc(24,-35,1.8,0,TAU);ctx.fill();
+  }else if(c.k==='hen'){
+    limb(-5,-14,-6-step*4,-1,3.5,'#d9a441');limb(6,-14,7+step*4,-1,3.5,'#d9a441');
+    ctx.fillStyle='#b5442f';ctx.beginPath();ctx.ellipse(0,-24,17,15,0,0,TAU);ctx.fill();
+    ctx.fillStyle='#8e3322';
+    ctx.beginPath();ctx.moveTo(-14,-28);ctx.quadraticCurveTo(-30,-44,-16,-46);
+    ctx.quadraticCurveTo(-12,-38,-10,-30);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#c24d36';ctx.beginPath();ctx.ellipse(14,-38,9,9,0,0,TAU);ctx.fill();
+    ctx.fillStyle='#e03c2d';
+    for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(10+i*4,-47,3.4,0,TAU);ctx.fill();}
+    ctx.fillStyle='#f0b429';ctx.beginPath();ctx.moveTo(22,-38);ctx.lineTo(31,-35);ctx.lineTo(22,-33);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#2b2118';ctx.beginPath();ctx.arc(17,-40,2,0,TAU);ctx.fill();
+  }else{
+    for(let i=0;i<c.count;i++){
+      const ox=i*17-8, oy=-8-((i*13)%9);
+      const wing=Math.sin(c.t*(c.state==='walk'?6:26)+i);
+      ctx.fillStyle='#4a5568';ctx.beginPath();ctx.ellipse(ox,oy-7,8,6,0,0,TAU);ctx.fill();
+      ctx.fillStyle='#5b6880';ctx.beginPath();ctx.ellipse(ox+6,oy-12,4.5,4,0,0,TAU);ctx.fill();
+      ctx.fillStyle='#e8a33d';ctx.beginPath();ctx.moveTo(ox+10,-12+oy);ctx.lineTo(ox+15,oy-11);ctx.lineTo(ox+10,oy-10);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='#3e4757';ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.moveTo(ox-2,oy-8);ctx.lineTo(ox-8,oy-12-wing*7);ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function drawFeathers(){
+  for(const f of feathers){
+    ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.r);ctx.globalAlpha=Math.max(0,f.a);
+    ctx.fillStyle=f.col;
+    ctx.beginPath();ctx.ellipse(0,0,f.s,f.s*0.42,0,0,TAU);ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha=1;
+}
 
 function resetInnings(keepTarget){
-  runs=0;wkts=0;ballNo=0;phase=ST.wait;ball=null;shot=null;WINDOW.broken=false;
+  runs=0;wkts=0;ballNo=0;phase=ST.wait;ball=null;shot=null;replay=null;
+  for(const w of WINDOWS)w.broken=false;
   streak=0;fours=0;sixes=0;faced=0;freeHit=false;fieldAnim=null;wagon.length=0;
+  pendingBonus=0;critters.length=0;feathers.length=0;
+  for(const f of FIELDERS)f.struck=0;
   setJosh();comm('');
   if(!keepTarget){target=0;chasing=false;}
   drawBalls(true);updateHUD();
@@ -313,11 +438,9 @@ function judge(q,ang,power){
       return;
     }
     if(q==='perfect'&&lofted){
-      const hitsWindow = Math.abs(landX-WINDOW.x*2.1)<120 && !WINDOW.broken;
-      if(hitsWindow){
-        WINDOW.broken=true;S.glass();shakeT=0.5;
-        outcome(6,'KHIDKI!','Chhakka + 2 bonus \u2014 Sharma ji bahar aa rahe hain','+8');
-        runs+=2;updateHUD();
+      const target=WINDOWS.find(w=>!w.broken&&Math.abs(landX-w.hit)<115);
+      if(target){
+        startReplay(target,name);
         return;
       }
       outcome(6,'CHHAKKA!',name+' \u2014 gali ke bahar',ang);
@@ -332,6 +455,99 @@ function judge(q,ang,power){
     outcome(Math.random()<0.5?1:2,'Single',name+' \u2014 bas dhakel diya',ang);
   },560);
 }
+// ---------- slow motion replay of the breaking glass ----------
+function winRect(w){
+  return {x:zx(w.x,w.z), y:zy(w.z)-VH*0.16, w:w.w*0.8, h:w.h*0.8};
+}
+function startReplay(w,shotname){
+  const R=winRect(w);
+  const shards=[];
+  // cut the pane into a grid, each piece flies out on its own
+  const C=4, Rw=3;
+  for(let i=0;i<C;i++)for(let j=0;j<Rw;j++){
+    const px=R.x-R.w/2+(i+0.5)*R.w/C, py=R.y-R.h/2+(j+0.5)*R.h/Rw;
+    const away=Math.atan2(py-R.y,px-R.x)+rnd(-0.5,0.5);
+    shards.push({x:px,y:py,w:R.w/C*rnd(0.7,1),h:R.h/Rw*rnd(0.7,1),
+      vx:Math.cos(away)*rnd(30,120), vy:Math.sin(away)*rnd(20,80)-rnd(30,90),
+      r:rnd(0,TAU), vr:rnd(-5,5), a:1});
+  }
+  replay={t:0, dur:3.0, w:w, R:R, shards:shards, broke:false, name:shotname||'Chhakka'};
+  phase=ST.replay;
+  document.body.classList.add('replaying');
+  shakeT=0.35;
+}
+function stepReplay(dt){
+  const r=replay;
+  r.t+=dt;
+  const slow=0.22;                                   // quarter speed
+  if(!r.broke && r.t>=0.75){
+    r.broke=true;r.w.broken=true;S.glass();shakeT=0.6;
+  }
+  if(r.broke){
+    for(const sh of r.shards){
+      sh.x+=sh.vx*dt*slow;sh.y+=sh.vy*dt*slow;
+      sh.vy+=420*dt*slow;
+      sh.r+=sh.vr*dt*slow;
+      if(sh.y>r.R.y+VH*0.22)sh.a=Math.max(0,sh.a-dt*0.8);
+    }
+  }
+  if(r.t>=r.dur){
+    const w=r.w;replay=null;
+    document.body.classList.remove('replaying');
+    outcome(6,'KHIDKI!',r.name+' \u2014 chhakka + 2 bonus \u00b7 '+w.who+' bahar aa rahe hain');
+    runs+=2;updateHUD();
+  }
+}
+function drawReplay(){
+  const r=replay, R=r.R;
+  // the ball comes in, then the glass goes
+  const k=1+1.35*ease(clamp(r.t/0.9,0,1));
+  ctx.save();
+  ctx.translate(VW/2,VH*0.42);ctx.scale(k,k);ctx.translate(-R.x,-R.y);
+  drawScene();
+  for(const f of FIELDERS)if(f.z<0.6)drawFielder(f);
+  if(!r.broke){
+    // the ball, arriving
+    const p=ease(clamp(r.t/0.75,0,1));
+    const bx=lerp(R.x-VW*0.42,R.x,p), by=lerp(R.y+VH*0.16,R.y,p);
+    const rad=lerp(7,13,p);
+    ctx.fillStyle='rgba(255,255,255,.14)';
+    for(let i=1;i<6;i++){
+      ctx.beginPath();ctx.arc(bx-(bx-(R.x-VW*0.42))*i*0.045,by-(by-(R.y+VH*0.16))*i*0.045,rad*(1-i*0.14),0,TAU);ctx.fill();
+    }
+    const bg=ctx.createRadialGradient(bx-rad*0.35,by-rad*0.4,rad*0.15,bx,by,rad);
+    bg.addColorStop(0,'#ff9b86');bg.addColorStop(.55,'#c0392b');bg.addColorStop(1,'#6e1d14');
+    ctx.fillStyle=bg;ctx.beginPath();ctx.arc(bx,by,rad,0,TAU);ctx.fill();
+  }else{
+    for(const sh of r.shards){
+      ctx.save();ctx.translate(sh.x,sh.y);ctx.rotate(sh.r);ctx.globalAlpha=sh.a;
+      const gg=ctx.createLinearGradient(-sh.w/2,-sh.h/2,sh.w/2,sh.h/2);
+      gg.addColorStop(0,'#cfe6f0');gg.addColorStop(.5,'#7ba3b6');gg.addColorStop(1,'#a8cbdb');
+      ctx.fillStyle=gg;
+      ctx.beginPath();
+      ctx.moveTo(-sh.w/2,-sh.h/2);ctx.lineTo(sh.w/2,-sh.h*rnd(0.2,0.5));
+      ctx.lineTo(sh.w*0.4,sh.h/2);ctx.lineTo(-sh.w*0.45,sh.h*0.35);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=0.8;ctx.stroke();
+      ctx.restore();
+    }
+    ctx.globalAlpha=1;
+  }
+  ctx.restore();
+
+  // slow-motion frame on top
+  ctx.fillStyle='rgba(8,10,14,.35)';
+  ctx.fillRect(0,0,VW,VH*0.10);ctx.fillRect(0,VH*0.90,VW,VH*0.10);
+  ctx.fillStyle='#ffd166';ctx.font='900 12px system-ui';ctx.textAlign='left';
+  ctx.fillText('\u25cf SLOW MOTION REPLAY',14,VH*0.065);
+  ctx.textAlign='right';
+  ctx.fillStyle='rgba(246,241,231,.75)';ctx.font='800 11px system-ui';
+  ctx.fillText(r.w.who+' ki khidki',VW-14,VH*0.065);
+  ctx.fillStyle='rgba(255,255,255,.22)';ctx.fillRect(14,VH*0.935,VW-28,3);
+  ctx.fillStyle='#ffd166';ctx.fillRect(14,VH*0.935,(VW-28)*clamp(r.t/r.dur,0,1),3);
+  ctx.textAlign='center';ctx.fillStyle='rgba(246,241,231,.7)';ctx.font='800 11px system-ui';
+  ctx.fillText('0.25x',VW/2,VH*0.96);
+}
+
 function outcome(r,big,small,ang){
   let bonus=0;
   if(r>=4){
@@ -340,7 +556,9 @@ function outcome(r,big,small,ang){
     if(r===4)fours++;else sixes++;
   }else streak=0;
   setJosh();
-  runs+=r+bonus;ballNo++;faced++;freeHit=false;
+  runs+=r+bonus+pendingBonus;
+  if(pendingBonus){small+=' \u00b7 +'+pendingBonus+' overthrow';pendingBonus=0;}
+  ballNo++;faced++;freeHit=false;
   ballMarks[ballNo-1]= r>=4?'b':(r>0?'r':'d');
   if(r>0&&ang!==undefined)wagon.push({a:ang,r:r});
   if(r>=4)S.cheer();
@@ -364,7 +582,7 @@ function out(big,small,bowled){
     drawBalls();updateHUD();phase=ST.result;ball.dead=true;nextBall(1150);
     return;
   }
-  streak=0;setJosh();
+  streak=0;setJosh();pendingBonus=0;
   wkts++;ballNo++;faced++;ballMarks[ballNo-1]='w';
   if(bowled)S.stumps();else S.aww();
   lastOutcome=big;
@@ -387,6 +605,36 @@ function endGame(){
   $('chase').style.display=chasing?'none':'block';
   $('chase').textContent='Target chase karo ('+(runs+1)+')';
   $('over').classList.add('on');
+}
+
+function hitStuff(){
+  if(!ball||ball.dead)return;
+  // an animal in the way
+  for(const c of critters){
+    if(c.state!=='walk')continue;
+    if(Math.abs(c.z-ball.z)<0.12&&Math.abs(c.x-ball.x)<46&&ball.h<70){
+      c.state='flee';c.dir=(ball.x>c.x?-1:1);c.fly=0.01;
+      S[c.sound]();
+      const y=zy(c.z), x=zx(c.x,c.z);
+      puff(x,y-26*zs(c.z), c.k==='hen'?'#c24d36':(c.k==='dog'?'#7a5636':'#4a5568'), c.k==='bird'?7:12);
+      comm(c.say,true);
+      ball.vx*=0.55;ball.away*=0.8;
+      return;
+    }
+  }
+  // a fielder in the way: the ball deflects and you steal runs
+  if(ball.h<62){
+    for(const f of FIELDERS){
+      if(f.struck)continue;
+      if(Math.abs(f.z-ball.z)<0.11&&Math.abs(f.x-ball.x)<44){
+        f.struck=1.2;S.thud();
+        ball.vx*=-0.45;ball.away*=0.55;
+        pendingBonus+=2;
+        comm(f.n+' ko lag gayi \u2014 2 overthrow run',true);
+        return;
+      }
+    }
+  }
 }
 
 function drawWagon(){
@@ -562,6 +810,7 @@ function drawFielder(f){
   if(fieldAnim&&fieldAnim.f===f)ox=fieldAnim.dx*ease(clamp(fieldAnim.t,0,1));
   const y=zy(f.z), s=zs(f.z)*0.95, x=zx(f.x+ox,f.z);
   ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  if(f.struck)ctx.rotate(Math.sin(f.struck*22)*0.22*f.struck);
   ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.ellipse(0,4,40,11,0,0,TAU);ctx.fill();
   limb(-7,-72,-13,-4,17,'#3c4250','#2b303b');
   limb(7,-72,13,-4,17,'#444a59','#2b303b');
@@ -595,23 +844,32 @@ function drawScene(){
     ctx.fillRect(x,hz*0.52,VW/6-20,hz*0.44);
     ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(x+4,hz*0.55,VW/6-28,6);
   }
-  // Sharma ji's window
-  const wx=zx(WINDOW.x,WINDOW.z), wy=zy(WINDOW.z)-VH*0.16, ww=WINDOW.w*0.8, wh=WINDOW.h*0.8;
-  ctx.fillStyle='#2b2118';ctx.fillRect(wx-ww/2-4,wy-wh/2-4,ww+8,wh+8);
-  if(WINDOW.broken){
-    ctx.fillStyle='#0b0d12';ctx.fillRect(wx-ww/2,wy-wh/2,ww,wh);
-    ctx.strokeStyle='rgba(180,200,220,.5)';ctx.lineWidth=1.5;
-    for(let i=0;i<6;i++){
-      ctx.beginPath();ctx.moveTo(wx,wy);
-      ctx.lineTo(wx+Math.cos(i*1.05)*ww*0.6,wy+Math.sin(i*1.05)*wh*0.6);ctx.stroke();
+  // the windows along the wall
+  for(const W of WINDOWS){
+    const wx=zx(W.x,W.z), wy=zy(W.z)-VH*0.16, ww=W.w*0.8, wh=W.h*0.8;
+    ctx.fillStyle='#2b2118';ctx.fillRect(wx-ww/2-4,wy-wh/2-4,ww+8,wh+8);
+    if(W.broken){
+      ctx.fillStyle='#0b0d12';ctx.fillRect(wx-ww/2,wy-wh/2,ww,wh);
+      ctx.strokeStyle='rgba(180,200,220,.45)';ctx.lineWidth=1.5;
+      for(let i=0;i<6;i++){
+        ctx.beginPath();ctx.moveTo(wx,wy);
+        ctx.lineTo(wx+Math.cos(i*1.05)*ww*0.6,wy+Math.sin(i*1.05)*wh*0.6);ctx.stroke();
+      }
+      // a few shards left in the frame
+      ctx.fillStyle='rgba(160,200,220,.35)';
+      ctx.beginPath();ctx.moveTo(wx-ww/2,wy-wh/2);ctx.lineTo(wx-ww/2+ww*0.3,wy-wh/2);
+      ctx.lineTo(wx-ww/2,wy-wh/2+wh*0.4);ctx.closePath();ctx.fill();
+    }else{
+      const gg=ctx.createLinearGradient(wx-ww/2,wy-wh/2,wx+ww/2,wy+wh/2);
+      gg.addColorStop(0,'#9fc7d8');gg.addColorStop(.5,'#6d93a6');gg.addColorStop(1,'#87b0c4');
+      ctx.fillStyle=gg;ctx.fillRect(wx-ww/2,wy-wh/2,ww,wh);
+      ctx.strokeStyle='#2b2118';ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(wx,wy-wh/2);ctx.lineTo(wx,wy+wh/2);
+      ctx.moveTo(wx-ww/2,wy);ctx.lineTo(wx+ww/2,wy);ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,.18)';
+      ctx.beginPath();ctx.moveTo(wx-ww/2,wy+wh/2);ctx.lineTo(wx-ww/2+ww*0.45,wy-wh/2);
+      ctx.lineTo(wx-ww/2+ww*0.7,wy-wh/2);ctx.lineTo(wx-ww/2+ww*0.18,wy+wh/2);ctx.closePath();ctx.fill();
     }
-  }else{
-    const gg=ctx.createLinearGradient(wx-ww/2,wy-wh/2,wx+ww/2,wy+wh/2);
-    gg.addColorStop(0,'#9fc7d8');gg.addColorStop(.5,'#6d93a6');gg.addColorStop(1,'#87b0c4');
-    ctx.fillStyle=gg;ctx.fillRect(wx-ww/2,wy-wh/2,ww,wh);
-    ctx.strokeStyle='#2b2118';ctx.lineWidth=3;
-    ctx.beginPath();ctx.moveTo(wx,wy-wh/2);ctx.lineTo(wx,wy+wh/2);
-    ctx.moveTo(wx-ww/2,wy);ctx.lineTo(wx+ww/2,wy);ctx.stroke();
   }
 
   // the street
@@ -670,8 +928,11 @@ function frame(now){
   step(dt);
   ctx.save();
   if(shakeT>0){shakeT-=dt;ctx.translate(rnd(-6,6)*shakeT*2,rnd(-5,5)*shakeT*2);}
+  if(phase===ST.replay&&replay){drawReplay();ctx.restore();requestAnimationFrame(frame);return;}
   drawScene();
   for(const f of FIELDERS)if(f.z<0.6)drawFielder(f);
+  for(const c of critters)drawCritter(c);
+  drawFeathers();
   if(phase===ST.runup||phase===ST.flight)drawBowler();
   drawBall();
   drawBatsman();
@@ -686,8 +947,11 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function step(dt){
+  if(phase===ST.replay&&replay){stepReplay(dt);return;}
   if(swingAnim>0)swingAnim=Math.max(0,swingAnim-dt*2.6);
   if(fieldAnim)fieldAnim.t+=dt*1.5;
+  stepCritters(dt);
+  for(const f of FIELDERS)if(f.struck)f.struck=Math.max(0,f.struck-dt);
   if(phase===ST.runup){
     runupT+=dt*1.25;
     if(runupT>=1){release();}
@@ -716,6 +980,7 @@ function step(dt){
     ball.x+=ball.vx*dt*120;
     ball.h+=ball.vh*4;ball.vh-=13*dt*3.2;
     if(ball.h<0){ball.h=0;ball.vh=Math.abs(ball.vh)*0.4;}
+    hitStuff();
     if(ball.z<-0.45)ball.dead=true;
   }
 }
@@ -735,7 +1000,10 @@ $('chase').addEventListener('click',()=>{
 window.__c={
   go:()=>$('go').click(),
   state:()=>({phase:phase,runs:runs,wkts:wkts,ballNo:ballNo,z:ball?+ball.z.toFixed(2):null,
-              chasing:chasing,target:target,last:lastOutcome,win:WINDOW.broken}),
+              chasing:chasing,target:target,last:lastOutcome,
+              win:WINDOWS.filter(w=>w.broken).length}),
+  replay:()=>replay&&{t:+replay.t.toFixed(2),broke:replay.broke,shards:replay.shards.length,who:replay.w.who},
+  breakWindow:(i)=>{const w=WINDOWS[i||0];if(w&&!w.broken){startReplay(w,'Test shot');return true;}return false;},
   swipe:(ang,pw)=>swipe(ang===undefined?-Math.PI/2:ang,pw===undefined?0.8:pw),
   waitFlight:()=>phase===ST.flight,
   setZ:(z)=>{if(ball)ball.z=z;},
@@ -746,6 +1014,15 @@ window.__c={
   info:()=>({type:ballType&&ballType.id,freeHit:freeHit,streak:streak,fours:fours,sixes:sixes,
              wagon:wagon.length,balls:BALLS,comm:$('comm').textContent}),
   setFreeHit:()=>{freeHit=true;},
+  critters:()=>critters.map(c=>({k:c.k,state:c.state,x:Math.round(c.x),z:+c.z.toFixed(2)})),
+  spawn:(k,x,z)=>{critters.length=0;spawnCritter();const c=critters[0];
+                  if(c){c.k=k||'dog';c.x=x===undefined?0:x;c.z=z===undefined?0.5:z;c.state='walk';
+                        const d=CRIT.find(q=>q.k===c.k);if(d){c.say=d.say;c.sound=d.sound;c.n=d.n;}}
+                  return !!c;},
+  ballTo:(x,z,h)=>{if(ball){ball.x=x;ball.z=z;ball.h=h===undefined?20:h;}},
+  feathers:()=>feathers.length,
+  bonus:()=>pendingBonus,
+  hitStuff:()=>hitStuff(),
   overs:(n)=>{$(n===5?'o5':'o2').click();}
 };
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
